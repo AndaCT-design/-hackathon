@@ -2,13 +2,9 @@
 /**
  * EASY WASH — เซิร์ฟเวอร์ส่ง SMS แจ้งเตือนผ้าเสร็จ (ไม่ต้องติดตั้งแพ็กเกจเพิ่ม ใช้ Node 20.6+)
  *
- *   POST /api/notify  { machineId, phone, lang }  -> ตั้งเวลาส่ง SMS 2 ครั้ง
- *        1) ก่อนซักเสร็จ NOTIFY_LEAD_MIN นาที   2) ตอนซักเสร็จ
+ *   POST /api/notify  { machineId, phone, lang }  -> ยิง SMS ทันที (ตาม INSTANT_SMS) และ/หรือตั้งเวลาส่ง
  *   GET  /api/health
  *   ที่เหลือเสิร์ฟไฟล์จากโฟลเดอร์ public/ (index.html)
- *
- * งานที่ตั้งเวลาไว้เก็บใน data/jobs.json จึงไม่หายถ้ารีสตาร์ตเซิร์ฟเวอร์
- * เบอร์โทรจะถูกลบออกจากไฟล์ทันทีที่ส่งแจ้งเตือนครบ (หรือถูกยกเลิก)
  */
 const http = require('http');
 const fs = require('fs');
@@ -19,15 +15,16 @@ const crypto = require('crypto');
 const PORT = Number(process.env.PORT || 3000);
 const PROVIDER = (process.env.SMS_PROVIDER || 'mock').toLowerCase(); // mock | thaibulksms | twilio
 const BRAND = process.env.BRAND_NAME || 'EASY WASH';
-const LEAD_MIN = Number(process.env.NOTIFY_LEAD_MIN || 10);
-const TIME_SCALE = Number(process.env.TIME_SCALE || 1); // ใช้ทดสอบ เช่น 0.05 = เร็วขึ้น 20 เท่า
+const LEAD_MIN = Number(process.env.NOTIFY_LEAD_MIN ?? 10);
+const TIME_SCALE = Number(process.env.TIME_SCALE || 1); // ใช้ทดสอบ เช่น 0.003 = เร็วขึ้น ~333 เท่า
+const INSTANT_SMS = (process.env.INSTANT_SMS || 'start').toLowerCase(); // start | done | off
 const MAX_TRIES = 5;
 
 // เวลาซักของแต่ละเครื่อง (นาที) ต้องตรงกับ machines ใน public/index.html
 const MACHINE_MINUTES = { 1: 35, 2: 35, 3: 35, 4: 40, 5: 40, 6: 40 };
 
 const PUBLIC_DIR = path.join(__dirname, 'public');
-const DATA_DIR = path.join(__dirname, 'data');
+const DATA_DIR = process.env.DATA_DIR || path.join(__dirname, 'data'); // บน Render ให้ชี้ไปที่ path ของ Disk
 const DB_FILE = path.join(DATA_DIR, 'jobs.json');
 const PHONE_RE = /^0[6-9]\d{8}$/;
 
@@ -58,6 +55,12 @@ function fmtTime(ts, lang) {
 function buildMessage(job, kind) {
   const en = job.lang === 'en';
   const name = en ? `Machine ${pad2(job.machineId)}` : `เครื่องที่ ${pad2(job.machineId)}`;
+  if (kind === 'start') {
+    const mins = MACHINE_MINUTES[job.machineId];
+    return en
+      ? `${BRAND}: ${name} has started (${mins} min). We will notify you when it finishes.`
+      : `${BRAND}: ${name} เริ่มซักแล้ว (ประมาณ ${mins} นาที) ระบบจะแจ้งเตือนเมื่อซักเสร็จ`;
+  }
   if (kind === 'pre') {
     const t = fmtTime(job.finishAt, job.lang);
     return en
@@ -89,9 +92,9 @@ async function sendThaiBulkSms(phone, text) {
       Accept: 'application/json',
     },
     body: new URLSearchParams({
-      msisdn: phone,                                   // 0812345678 (รองรับ 66xxxxxxxxx / +66xxxxxxxxx ด้วย)
+      msisdn: phone,
       message: text,
-      sender: process.env.THAIBULKSMS_SENDER || 'Demo', // 'Demo' ใช้ได้ช่วงทดลอง ของจริงต้องขอชื่อผู้ส่งก่อน
+      sender: process.env.THAIBULKSMS_SENDER || 'Demo',
     }),
   });
   const raw = await res.text();
@@ -141,10 +144,10 @@ async function attempt(job, kind) {
   } catch (err) {
     job.tries[kind] += 1;
     if (job.tries[kind] >= MAX_TRIES) job[stateKey] = 'failed';
-    else job.nextTry[kind] = Date.now() + 30000 * job.tries[kind]; // รอ 30s, 60s, 90s...
+    else job.nextTry[kind] = Date.now() + 30000 * job.tries[kind];
     console.error(`[${new Date().toISOString()}] send "${kind}" failed (try ${job.tries[kind]}): ${err.message}`);
   }
-  saveJobs(); // บันทึกทันทีเพื่อไม่ให้ส่งซ้ำถ้าเซิร์ฟเวอร์ล้ม
+  saveJobs();
 }
 
 let ticking = false;
@@ -157,15 +160,15 @@ async function tick() {
       if (job.cancelled) continue;
 
       if (job.preState === 'pending') {
-        if (now >= job.finishAt) job.preState = 'skipped'; // เลยเวลาแจ้งล่วงหน้าไปแล้ว
+        if (now >= job.finishAt) job.preState = 'skipped';
         else if (now >= job.preAt && now >= job.nextTry.pre) await attempt(job, 'pre');
       }
       if (job.doneState === 'pending' && now >= job.finishAt && now >= job.nextTry.done) {
-        if (now - job.finishAt > 2 * 3600e3) job.doneState = 'expired'; // เลยมา 2 ชม. ไม่ส่งแล้ว
+        if (now - job.finishAt > 2 * 3600e3) job.doneState = 'expired';
         else await attempt(job, 'done');
       }
       if (job.preState !== 'pending' && job.doneState !== 'pending' && job.phone) {
-        job.phone = null; // ส่งครบแล้ว ลบเบอร์ทิ้ง
+        job.phone = null;
         job.completedAt = now;
       }
     }
@@ -179,33 +182,35 @@ async function tick() {
 }
 
 /* -------------------------------- API -------------------------------- */
-const hits = new Map(); // ip -> [timestamps]
+const hits = new Map();
 function rateLimited(ip) {
   const now = Date.now();
   const list = (hits.get(ip) || []).filter((t) => now - t < 60000);
   list.push(now);
   hits.set(ip, list);
-  return list.length > 10; // 10 ครั้ง/นาที/IP กันคนยิงเพื่อให้เสียค่า SMS
+  return list.length > 10;
 }
 
 function createJob({ machineId, phone, lang }) {
   const now = Date.now();
   const durMs = MACHINE_MINUTES[machineId] * 60000 * TIME_SCALE;
   const leadMs = LEAD_MIN * 60000 * TIME_SCALE;
+  const hasPre = LEAD_MIN > 0 && durMs > leadMs;
+  const skipSchedule = INSTANT_SMS === 'done';
 
-  // ชำระเงินใหม่ที่เครื่องเดิม = รอบเก่าจบแล้ว ยกเลิกงานเก่าของเครื่องนี้
   for (const j of jobs) if (j.machineId === machineId && !j.completedAt) { j.cancelled = true; j.phone = null; }
 
   const job = {
     id: crypto.randomUUID(),
     machineId,
-    phone,
+    phone: skipSchedule ? null : phone,
     lang: lang === 'en' ? 'en' : 'th',
     createdAt: now,
     finishAt: now + durMs,
-    preAt: durMs > leadMs ? now + durMs - leadMs : null,
-    preState: durMs > leadMs ? 'pending' : 'skipped',
-    doneState: 'pending',
+    preAt: !skipSchedule && hasPre ? now + durMs - leadMs : null,
+    preState: !skipSchedule && hasPre ? 'pending' : 'skipped',
+    doneState: skipSchedule ? 'sent' : 'pending',
+    completedAt: skipSchedule ? now : undefined,
     tries: { pre: 0, done: 0 },
     nextTry: { pre: 0, done: 0 },
   };
@@ -251,8 +256,22 @@ async function handleNotify(req, res) {
   }
 
   const job = createJob({ machineId, phone, lang: body.lang });
-  console.log(`[${new Date().toISOString()}] job ${job.id} machine ${machineId} -> ${mask(phone)} finish ${new Date(job.finishAt).toISOString()}`);
-  sendJson(res, 200, { ok: true, finishAt: job.finishAt, preAt: job.preAt });
+  console.log(`[${new Date().toISOString()}] job ${job.id} machine ${machineId} -> ${mask(phone)} finish ${new Date(job.finishAt).toISOString()} (instant: ${INSTANT_SMS})`);
+
+  let instantSent = false;
+  let instantError = null;
+  if (INSTANT_SMS === 'start' || INSTANT_SMS === 'done') {
+    try {
+      await sendSms(phone, buildMessage(job, INSTANT_SMS));
+      instantSent = true;
+      console.log(`[${new Date().toISOString()}] instant "${INSTANT_SMS}" sent for machine ${machineId} -> ${mask(phone)}`);
+    } catch (err) {
+      instantError = err.message;
+      console.error(`[${new Date().toISOString()}] instant "${INSTANT_SMS}" failed: ${err.message}`);
+    }
+  }
+
+  sendJson(res, 200, { ok: true, finishAt: job.finishAt, preAt: job.preAt, instantSent, instantError });
 }
 
 /* ----------------------------- static files ----------------------------- */
@@ -278,15 +297,15 @@ function serveStatic(req, res) {
 const server = http.createServer((req, res) => {
   const url = req.url.split('?')[0];
   if (req.method === 'POST' && url === '/api/notify') return handleNotify(req, res);
-  if (req.method === 'GET' && url === '/api/health') return sendJson(res, 200, { ok: true, provider: PROVIDER, pending: jobs.length });
+  if (req.method === 'GET' && url === '/api/health') return sendJson(res, 200, { ok: true, provider: PROVIDER, instant: INSTANT_SMS, pending: jobs.length });
   if (req.method === 'GET' || req.method === 'HEAD') return serveStatic(req, res);
   res.writeHead(405); res.end();
 });
 
 loadJobs();
-setInterval(tick, 5000);
+setInterval(tick, 1000);
 tick();
 server.listen(PORT, () => {
-  console.log(`EASY WASH notify server on http://localhost:${PORT}  (SMS provider: ${PROVIDER}, scale x${TIME_SCALE})`);
+  console.log(`EASY WASH notify server on http://localhost:${PORT}  (SMS provider: ${PROVIDER}, instant: ${INSTANT_SMS}, scale x${TIME_SCALE})`);
   if (PROVIDER === 'mock') console.log('โหมด mock: ข้อความจะแสดงใน console เท่านั้น ยังไม่ส่ง SMS จริง');
 });

@@ -1,1 +1,1 @@
-[{"id":"68a85c24-ca6b-4efe-ab45-a0fe5fcf3dec","machineId":2,"phone":"0825108672","lang":"th","createdAt":1796983581775,"finishAt":1796985681775,"preAt":1796985081775,"preState":"pending","doneState":"pending","tries":{"pre":0,"done":0},"nextTry":{"pre":0,"done":0}}]
+[{"id":"68a85c24-ca6b-4efe-ab45-a0fe5fcf3dec","machineId":2,"phone":null,"lang":"th","createdAt":1796983581775,"finishAt":1796985681775,"preAt":1796985081775,"preState":"skipped","doneState":"sent","tries":{"pre":0,"done":0},"nextTry":{"pre":0,"done":0},"completedAt":1796989698036}]
