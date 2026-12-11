@@ -1,0 +1,2064 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>EASY WASH • ตู้ซักผ้าอัจฉริยะ</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --orange-main: #FF6B00;
+      --orange-bright: #FF8A2B;
+      --orange-deep: #E55600;
+      --orange-soft: #FFF3E8;
+      --orange-border: #FFD8BA;
+      --white: #FFFFFF;
+      --text-dark: #2B2118;
+      --text-muted: #7A6858;
+      --green: #16A34A;
+      --green-bg: #ECFDF5;
+      --amber: #D97706;
+      --amber-bg: #FFFBEB;
+      --red: #DC2626;
+      --red-bg: #FEF2F2;
+      --shadow-card: 0 10px 25px -5px rgba(255, 107, 0, 0.14), 0 4px 10px -4px rgba(0, 0, 0, 0.06);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: 'Prompt', sans-serif;
+      background: radial-gradient(circle at top, #38281E 0%, #171310 100%);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      color: var(--text-dark);
+      overflow-x: hidden;
+    }
+
+    .kiosk-shell {
+      position: relative;
+      width: 100%;
+      max-width: 520px;
+      height: 880px;
+      max-height: 94vh;
+      background: var(--white);
+      border-radius: 36px;
+      border: 8px solid #2F2620;
+      box-shadow: 0 30px 70px rgba(0, 0, 0, 0.55), 0 0 0 2px rgba(255, 107, 0, 0.35);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .bubble-layer {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+      z-index: 1;
+    }
+
+    .bubble {
+      position: absolute;
+      bottom: -60px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 30% 30%, rgba(255,255,255,0.9), rgba(255, 138, 43, 0.18));
+      border: 1px solid rgba(255, 138, 43, 0.25);
+      animation: floatUp linear infinite;
+    }
+
+    @keyframes floatUp {
+      0% { transform: translateY(0) scale(0.8); opacity: 0; }
+      15% { opacity: 0.7; }
+      85% { opacity: 0.5; }
+      100% { transform: translateY(-960px) scale(1.15); opacity: 0; }
+    }
+
+    .ripple-dot {
+      position: absolute;
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: rgba(255, 107, 0, 0.35);
+      transform: translate(-50%, -50%) scale(0);
+      pointer-events: none;
+      z-index: 999;
+      animation: rippleAnim 0.55s ease-out forwards;
+    }
+
+    @keyframes rippleAnim {
+      to {
+        transform: translate(-50%, -50%) scale(6);
+        opacity: 0;
+      }
+    }
+
+    .page {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      z-index: 2;
+      opacity: 0;
+      pointer-events: none;
+      transform: translateY(18px) scale(0.985);
+      transition: opacity 0.4s ease, transform 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .page.active {
+      opacity: 1;
+      pointer-events: auto;
+      transform: translateY(0) scale(1);
+      z-index: 5;
+    }
+
+    #page-ads {
+      background: linear-gradient(160deg, #FF6B00 0%, #FF8E3C 55%, #FFFFFF 100%);
+      cursor: pointer;
+    }
+
+    .ads-top-badge {
+      position: absolute;
+      top: 22px;
+      left: 22px;
+      right: 22px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      z-index: 10;
+    }
+
+    .brand-pill {
+      background: rgba(255, 255, 255, 0.95);
+      color: var(--orange-main);
+      padding: 8px 16px;
+      border-radius: 999px;
+      font-weight: 800;
+      font-size: 1rem;
+      letter-spacing: 0.5px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      box-shadow: 0 6px 18px rgba(0,0,0,0.12);
+    }
+
+    .clock-pill {
+      background: rgba(43, 33, 24, 0.72);
+      backdrop-filter: blur(8px);
+      color: #FFF;
+      padding: 7px 14px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      font-weight: 500;
+    }
+
+    .carousel-viewport {
+      flex: 1;
+      width: 100%;
+      overflow: hidden;
+      position: relative;
+    }
+
+    .carousel-track {
+      display: flex;
+      height: 100%;
+      transition: transform 0.75s cubic-bezier(0.65, 0, 0.35, 1);
+    }
+
+    .ad-slide {
+      min-width: 100%;
+      height: 100%;
+      padding: 90px 28px 145px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      position: relative;
+    }
+
+    .ad-slide.slide-1 { background: linear-gradient(170deg, #FF6B00 0%, #FF9B42 60%, #FFF7F0 100%); }
+    .ad-slide.slide-2 { background: linear-gradient(170deg, #FFF7F0 0%, #FFE2C7 55%, #FF6B00 100%); }
+    .ad-slide.slide-3 { background: linear-gradient(170deg, #E55600 0%, #FF7B1C 65%, #FFFFFF 100%); }
+
+    .ad-visual-card {
+      width: 240px;
+      height: 240px;
+      border-radius: 36px;
+      background: rgba(255, 255, 255, 0.92);
+      box-shadow: 0 22px 45px rgba(180, 65, 0, 0.25);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 28px;
+      position: relative;
+      animation: gentleBob 3.2s ease-in-out infinite;
+    }
+
+    @keyframes gentleBob {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-10px); }
+    }
+
+    .ad-tag {
+      background: #2B2118;
+      color: #FFD09B;
+      font-size: 0.78rem;
+      font-weight: 700;
+      padding: 5px 14px;
+      border-radius: 999px;
+      margin-bottom: 12px;
+      letter-spacing: 0.5px;
+    }
+
+    .ad-title {
+      font-size: 2rem;
+      font-weight: 800;
+      line-height: 1.2;
+      color: var(--white);
+      text-shadow: 0 3px 12px rgba(140, 50, 0, 0.25);
+      margin-bottom: 10px;
+    }
+
+    .slide-2 .ad-title {
+      color: var(--orange-deep);
+      text-shadow: none;
+    }
+
+    .ad-desc {
+      font-size: 1rem;
+      font-weight: 500;
+      color: rgba(255, 255, 255, 0.95);
+      max-width: 340px;
+      line-height: 1.5;
+    }
+
+    .slide-2 .ad-desc {
+      color: #4E3B2C;
+    }
+
+    .ads-footer {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      padding: 20px 24px 28px;
+      background: linear-gradient(to top, rgba(255,255,255,0.98) 55%, rgba(255,255,255,0));
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 14px;
+      z-index: 10;
+    }
+
+    .carousel-dots {
+      display: flex;
+      gap: 8px;
+    }
+
+    .dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 999px;
+      background: #FFD1AD;
+      transition: all 0.3s ease;
+    }
+
+    .dot.active {
+      width: 28px;
+      background: var(--orange-main);
+    }
+
+    .tap-cta {
+      width: 100%;
+      background: linear-gradient(90deg, var(--orange-main), var(--orange-bright));
+      color: var(--white);
+      border: none;
+      border-radius: 20px;
+      padding: 16px 24px;
+      font-family: inherit;
+      font-size: 1.15rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      box-shadow: 0 12px 24px rgba(255, 107, 0, 0.35);
+      animation: pulseCta 1.8s infinite;
+      cursor: pointer;
+    }
+
+    @keyframes pulseCta {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.025); }
+    }
+
+    .top-bar {
+      background: linear-gradient(90deg, var(--orange-main), var(--orange-bright));
+      color: var(--white);
+      padding: 14px 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      box-shadow: 0 4px 14px rgba(255, 107, 0, 0.25);
+      flex-shrink: 0;
+    }
+
+    .top-brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 800;
+      font-size: 1.15rem;
+    }
+
+    .icon-btn {
+      background: rgba(255, 255, 255, 0.22);
+      border: 1px solid rgba(255, 255, 255, 0.35);
+      color: var(--white);
+      border-radius: 12px;
+      padding: 6px 11px;
+      font-family: inherit;
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 0.15s, background 0.2s;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    /* ปุ่มสลับภาษา TH / EN มุมขวาบน */
+    .lang-toggle {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      background: rgba(255, 255, 255, 0.22);
+      border: 1.5px solid rgba(255, 255, 255, 0.45);
+      border-radius: 999px;
+      padding: 4px 6px;
+      cursor: pointer;
+      font-family: inherit;
+      transition: transform 0.15s, background 0.2s;
+    }
+
+    .lang-toggle:active {
+      transform: scale(0.94);
+    }
+
+    .lang-opt {
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--white);
+      padding: 3px 9px;
+      border-radius: 999px;
+      line-height: 1.2;
+      transition: all 0.2s ease;
+    }
+
+    .lang-opt.active {
+      background: var(--white);
+      color: var(--orange-main);
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.15);
+    }
+
+    .lang-sep {
+      font-size: 0.72rem;
+      color: rgba(255, 255, 255, 0.65);
+    }
+
+    .icon-btn:active { transform: scale(0.93); }
+    .icon-btn:hover { background: rgba(255, 255, 255, 0.32); }
+
+    #page-machines {
+      background: #FFF9F4;
+    }
+
+    .page-scroll {
+      flex: 1;
+      min-height: 0;
+      overflow-y: auto;
+      padding: 14px 16px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .page-scroll > * {
+      flex-shrink: 0;
+    }
+
+    .page-scroll::-webkit-scrollbar { width: 5px; }
+    .page-scroll::-webkit-scrollbar-thumb { background: #FFD1AD; border-radius: 99px; }
+
+    .weather-card {
+      background: var(--white);
+      border: 2px solid var(--orange-border);
+      border-radius: 22px;
+      padding: 14px 16px;
+      box-shadow: var(--shadow-card);
+      position: relative;
+    }
+
+    .weather-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+
+    .weather-loc {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      font-weight: 500;
+    }
+
+    .weather-temp-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-top: 2px;
+    }
+
+    .weather-emoji {
+      font-size: 2.1rem;
+      line-height: 1;
+    }
+
+    .weather-temp {
+      font-size: 1.75rem;
+      font-weight: 800;
+      color: var(--orange-main);
+      line-height: 1;
+    }
+
+    .weather-cond {
+      font-size: 0.86rem;
+      font-weight: 600;
+      color: var(--text-dark);
+    }
+
+    .drying-badge {
+      padding: 6px 12px;
+      border-radius: 14px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      text-align: right;
+      line-height: 1.25;
+      flex-shrink: 0;
+    }
+
+    .drying-badge.good { background: var(--green-bg); color: var(--green); border: 1px solid #A7F3D0; }
+    .drying-badge.fair { background: var(--amber-bg); color: var(--amber); border: 1px solid #FDE68A; }
+    .drying-badge.bad  { background: var(--red-bg); color: var(--red); border: 1px solid #FECACA; }
+
+    .weather-metrics {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      background: var(--orange-soft);
+      padding: 9px 10px;
+      border-radius: 14px;
+      margin-bottom: 10px;
+    }
+
+    .metric-item {
+      text-align: center;
+    }
+
+    .metric-label {
+      font-size: 0.7rem;
+      color: var(--text-muted);
+    }
+
+    .metric-val {
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: var(--text-dark);
+    }
+
+    .drying-meter-wrap {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 0.76rem;
+    }
+
+    .drying-bar-bg {
+      flex: 1;
+      height: 8px;
+      background: #F1E6DC;
+      border-radius: 99px;
+      overflow: hidden;
+    }
+
+    .drying-bar-fill {
+      height: 100%;
+      width: 0%;
+      border-radius: 99px;
+      transition: width 0.8s cubic-bezier(0.22, 1, 0.36, 1), background 0.4s;
+    }
+
+    .weather-foot {
+      margin-top: 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.7rem;
+      color: var(--text-muted);
+    }
+
+    .gps-btn {
+      background: none;
+      border: 1px solid var(--orange-border);
+      color: var(--orange-main);
+      border-radius: 8px;
+      padding: 2px 8px;
+      font-family: inherit;
+      font-size: 0.7rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .section-title {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .section-title h2 {
+      font-size: 1.08rem;
+      font-weight: 700;
+      color: var(--text-dark);
+    }
+
+    .avail-count {
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--orange-main);
+      background: var(--orange-soft);
+      padding: 4px 10px;
+      border-radius: 999px;
+    }
+
+    .machines-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+    }
+
+    .machine-card {
+      background: var(--white);
+      border: 2px solid #F2E4D8;
+      border-radius: 22px;
+      padding: 13px 12px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      cursor: pointer;
+      position: relative;
+      transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1), border-color 0.2s, box-shadow 0.2s;
+      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.04);
+    }
+
+    .machine-card.available:hover {
+      transform: translateY(-4px);
+      border-color: var(--orange-main);
+      box-shadow: var(--shadow-card);
+    }
+
+    .machine-card.available:active {
+      transform: scale(0.96);
+    }
+
+    .machine-card.busy {
+      background: #FBF9F7;
+      border-color: #E7DFD8;
+      opacity: 0.88;
+      cursor: not-allowed;
+    }
+
+    .machine-card.shake {
+      animation: shakeCard 0.4s ease;
+    }
+
+    @keyframes shakeCard {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-6px); }
+      75% { transform: translateX(6px); }
+    }
+
+    .machine-num {
+      position: absolute;
+      top: 10px;
+      left: 10px;
+      background: var(--orange-soft);
+      color: var(--orange-main);
+      font-size: 0.72rem;
+      font-weight: 800;
+      padding: 2px 8px;
+      border-radius: 8px;
+    }
+
+    .machine-status-pill {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      font-size: 0.68rem;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+    }
+
+    .status-free { background: var(--green-bg); color: var(--green); }
+    .status-busy { background: #FFEDD5; color: var(--orange-deep); }
+
+    .drum-wrap {
+      margin-top: 22px;
+      margin-bottom: 8px;
+      width: 72px;
+      height: 72px;
+      position: relative;
+    }
+
+    .drum-spin {
+      transform-origin: 50% 54%;
+      animation: spinDrum 1.6s linear infinite;
+    }
+
+    @keyframes spinDrum {
+      to { transform: rotate(360deg); }
+    }
+
+    .machine-title {
+      font-size: 0.95rem;
+      font-weight: 700;
+      color: var(--text-dark);
+    }
+
+    .machine-sub {
+      font-size: 0.74rem;
+      color: var(--text-muted);
+      margin-bottom: 8px;
+    }
+
+    .machine-price-btn {
+      width: 100%;
+      padding: 7px 10px;
+      border-radius: 12px;
+      font-size: 0.88rem;
+      font-weight: 700;
+      background: linear-gradient(90deg, var(--orange-main), var(--orange-bright));
+      color: var(--white);
+      box-shadow: 0 4px 10px rgba(255, 107, 0, 0.25);
+    }
+
+    .machine-card.busy .machine-price-btn {
+      background: #E8DFD7;
+      color: #6E5E50;
+      box-shadow: none;
+      font-size: 0.78rem;
+    }
+    .skip-btn {
+      width: 100%;
+      margin-top: 6px;
+      padding: 5px 8px;
+      border: 1.5px solid var(--orange-main);
+      border-radius: 10px;
+      background: var(--white);
+      color: var(--orange-main);
+      font-family: inherit;
+      font-size: 0.74rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background 0.15s, transform 0.12s;
+    }
+
+    .skip-btn:hover {
+      background: var(--orange-soft);
+    }
+
+    .skip-btn:active {
+      transform: scale(0.95);
+    }
+
+    #page-payment {
+      background: #FFF9F4;
+    }
+
+    .pay-summary-card {
+      background: linear-gradient(135deg, #FF6B00 0%, #FF8E3C 100%);
+      color: var(--white);
+      border-radius: 22px;
+      padding: 16px 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      box-shadow: 0 12px 24px rgba(255, 107, 0, 0.28);
+    }
+
+    .pay-sum-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .pay-sum-icon {
+      width: 54px;
+      height: 54px;
+      background: rgba(255,255,255,0.2);
+      border-radius: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .pay-sum-price {
+      text-align: right;
+    }
+
+    .pay-sum-price .big {
+      font-size: 1.85rem;
+      font-weight: 800;
+      line-height: 1;
+    }
+
+    .pay-tabs {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+    }
+
+    .pay-tab {
+      background: var(--white);
+      border: 2px solid #EFE3D8;
+      border-radius: 14px;
+      padding: 11px 8px;
+      font-family: inherit;
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .pay-tab.active {
+      border-color: var(--orange-main);
+      background: var(--orange-soft);
+      color: var(--orange-main);
+    }
+
+    .pay-panel {
+      background: var(--white);
+      border: 2px solid var(--orange-border);
+      border-radius: 22px;
+      padding: 18px;
+      text-align: center;
+      box-shadow: var(--shadow-card);
+    }
+
+    .qr-frame {
+      width: 185px;
+      margin: 8px auto 12px;
+      padding: 10px;
+      border-radius: 18px;
+      border: 2px solid #0E3B6E;
+      background: #FFF;
+    }
+
+    .qr-header-badge {
+      background: #0E3B6E;
+      color: #FFF;
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 4px 8px;
+      border-radius: 8px;
+      margin-bottom: 8px;
+      letter-spacing: 0.5px;
+    }
+
+    .coin-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin: 14px 0;
+    }
+
+    .coin-btn {
+      background: var(--orange-soft);
+      border: 2px solid var(--orange-main);
+      color: var(--orange-deep);
+      border-radius: 14px;
+      padding: 10px;
+      font-family: inherit;
+      font-weight: 800;
+      font-size: 0.95rem;
+      cursor: pointer;
+      transition: transform 0.12s;
+    }
+
+    .coin-btn:active { transform: scale(0.92); }
+
+    .primary-pay-btn {
+      width: 100%;
+      margin-top: 10px;
+      padding: 14px;
+      border: none;
+      border-radius: 16px;
+      background: linear-gradient(90deg, var(--orange-main), var(--orange-bright));
+      color: var(--white);
+      font-family: inherit;
+      font-size: 1rem;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 10px 20px rgba(255, 107, 0, 0.28);
+      transition: transform 0.15s;
+    }
+
+    .primary-pay-btn:active { transform: scale(0.97); }
+    .primary-pay-btn:disabled {
+      background: #D8CFC7;
+      box-shadow: none;
+      cursor: not-allowed;
+    }
+
+    .toast {
+      position: absolute;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      background: #2B2118;
+      color: #FFF;
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-size: 0.84rem;
+      font-weight: 500;
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.3s ease;
+      z-index: 60;
+      white-space: nowrap;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.25);
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    .success-overlay {
+      position: absolute;
+      inset: 0;
+      background: rgba(43, 33, 24, 0.65);
+      backdrop-filter: blur(6px);
+      z-index: 80;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+    }
+
+    .success-overlay.show { display: flex; }
+
+    .success-modal {
+      background: var(--white);
+      border-radius: 28px;
+      padding: 28px 22px;
+      text-align: center;
+      width: 100%;
+      max-width: 340px;
+      border: 3px solid var(--orange-main);
+      animation: popIn 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    /* ปุ่มต้องการความช่วยเหลือด้านล่างหน้าเลือกเครื่อง */
+    .help-trigger-btn {
+      width: 100%;
+      padding: 12px 16px;
+      border: 2px dashed var(--orange-border);
+      border-radius: 16px;
+      background: var(--white);
+      color: var(--orange-main);
+      font-family: inherit;
+      font-size: 0.92rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background 0.15s, border-color 0.15s, transform 0.12s;
+    }
+
+    .help-trigger-btn:hover {
+      background: var(--orange-soft);
+      border-color: var(--orange-main);
+    }
+
+    .help-trigger-btn:active {
+      transform: scale(0.98);
+    }
+
+    /* หน้าต่าง Popup วิธีการใช้งาน */
+    .help-overlay {
+      position: absolute;
+      inset: 0;
+      background: rgba(43, 33, 24, 0.65);
+      backdrop-filter: blur(6px);
+      z-index: 85;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+    }
+
+    .help-overlay.show {
+      display: flex;
+    }
+
+    .help-modal {
+      background: var(--white);
+      border-radius: 26px;
+      border: 3px solid var(--orange-main);
+      width: 100%;
+      max-height: 86vh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      animation: popIn 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    .help-modal-header {
+      background: linear-gradient(90deg, var(--orange-main), var(--orange-bright));
+      color: var(--white);
+      padding: 14px 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-shrink: 0;
+    }
+
+    .help-title {
+      font-size: 1.08rem;
+      font-weight: 800;
+    }
+
+    .help-modal-body {
+      padding: 16px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .help-step-card {
+      background: #FFF9F4;
+      border: 1.5px solid var(--orange-border);
+      border-radius: 18px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .help-step-title {
+      font-size: 0.92rem;
+      font-weight: 700;
+      color: var(--orange-deep);
+    }
+
+    .help-step-desc {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      line-height: 1.4;
+    }
+
+    .help-img-box {
+      width: 100%;
+      height: 125px;
+      background: var(--white);
+      border: 1.5px solid #F2E4D8;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+
+    .help-img-box img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .help-modal-footer {
+      padding: 12px 16px 16px;
+      border-top: 1px solid #F2E4D8;
+      background: var(--white);
+      flex-shrink: 0;
+    }
+
+    @keyframes popIn {
+      from { transform: scale(0.75); opacity: 0; }
+      to { transform: scale(1); opacity: 1; }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="kiosk-shell" id="kiosk">
+    <!-- ฟองสบู่ตกแต่งพื้นหลัง -->
+    <div class="bubble-layer" id="bubble-layer"></div>
+
+    <!-- ==================== หน้า 1: โฆษณาเลื่อนอัตโนมัติ (IDLE) ==================== -->
+    <section class="page active" id="page-ads" onclick="goToMachines()">
+      <div class="ads-top-badge">
+        <div class="brand-pill">
+          <span>EASY WASH</span>
+        </div>
+        <div class="clock-pill" id="live-clock">--:--</div>
+      </div>
+
+      <div class="carousel-viewport">
+        <div class="carousel-track" id="carousel-track">
+          <!-- Slide 1 -->
+          <div class="ad-slide slide-1">
+            <div class="ad-visual-card">
+              <svg width="140" height="140" viewBox="0 0 120 120">
+                <rect x="18" y="12" width="84" height="96" rx="16" fill="#FFF3E8" stroke="#FF6B00" stroke-width="5"/>
+                <line x1="18" y1="34" x2="102" y2="34" stroke="#FF6B00" stroke-width="4"/>
+                <circle cx="34" cy="23" r="4" fill="#FF6B00"/>
+                <circle cx="48" cy="23" r="4" fill="#FF8A2B"/>
+                <rect x="74" y="19" width="18" height="8" rx="4" fill="#FF6B00"/>
+                <circle cx="60" cy="68" r="24" fill="#FFFFFF" stroke="#FF6B00" stroke-width="5"/>
+                <g class="drum-spin" style="transform-origin: 60px 68px;">
+                  <path d="M44 68 Q52 56 60 68 T76 68" fill="none" stroke="#FF8A2B" stroke-width="4" stroke-linecap="round"/>
+                  <circle cx="54" cy="60" r="3" fill="#FF6B00"/>
+                  <circle cx="67" cy="75" r="3" fill="#FF6B00"/>
+                </g>
+              </svg>
+            </div>
+            <span class="ad-tag">PROMOTION • ซักไว สะอาดลึก</span>
+            <h1 class="ad-title">ซักเริ่มต้นเพียง 30.-</h1>
+            <p class="ad-desc">ถังซักขนาดใหญ่ 12–14 กก. สะอาดทั่วถึง ซักทั่วไปทันใจทุกวัน</p>
+          </div>
+
+          <!-- Slide 2 -->
+          <div class="ad-slide slide-2">
+            <div class="ad-visual-card">
+              <svg width="140" height="140" viewBox="0 0 120 120">
+                <circle cx="60" cy="54" r="26" fill="#FF8A2B"/>
+                <g stroke="#FF6B00" stroke-width="5" stroke-linecap="round">
+                  <line x1="60" y1="14" x2="60" y2="22"/>
+                  <line x1="60" y1="86" x2="60" y2="94"/>
+                  <line x1="20" y1="54" x2="28" y2="54"/>
+                  <line x1="92" y1="54" x2="100" y2="54"/>
+                  <line x1="32" y1="26" x2="38" y2="32"/>
+                  <line x1="82" y1="76" x2="88" y2="82"/>
+                  <line x1="88" y1="26" x2="82" y2="32"/>
+                  <line x1="38" y1="76" x2="32" y2="82"/>
+                </g>
+                <path d="M35 88 Q45 78 60 80 Q76 74 86 88 Q92 98 78 102 L40 102 Q28 98 35 88Z" fill="#FFFFFF" stroke="#FF6B00" stroke-width="4"/>
+              </svg>
+            </div>
+            <span class="ad-tag">SMART WEATHER CHECK</span>
+            <h1 class="ad-title">เช็กอากาศตากผ้าให้ฟรี!</h1>
+            <p class="ad-desc">รู้ทันทีก่อนซักว่าวันนี้แดดดีหรือเสี่ยงฝนตก ช่วยวางแผนเวลาตากผ้าได้แม่นยำ</p>
+          </div>
+
+          <!-- Slide 3 -->
+          <div class="ad-slide slide-3">
+            <div class="ad-visual-card">
+              <svg width="140" height="140" viewBox="0 0 120 120">
+                <rect x="26" y="20" width="68" height="80" rx="12" fill="#FFF3E8" stroke="#FF6B00" stroke-width="5"/>
+                <rect x="38" y="34" width="18" height="18" rx="3" fill="#FF6B00"/>
+                <rect x="64" y="34" width="18" height="18" rx="3" fill="#FF6B00"/>
+                <rect x="38" y="60" width="18" height="18" rx="3" fill="#FF6B00"/>
+                <rect x="64" y="60" width="8" height="8" fill="#FF8A2B"/>
+                <rect x="74" y="70" width="8" height="8" fill="#FF6B00"/>
+                <circle cx="88" cy="88" r="18" fill="#16A34A"/>
+                <path d="M80 88 L86 94 L97 82" fill="none" stroke="#FFF" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+            </div>
+            <span class="ad-tag">CASHLESS & COIN KIOSK</span>
+            <h1 class="ad-title">สแกนจ่าย ง่ายใน 3 วิ</h1>
+            <p class="ad-desc">รองรับทั้งสแกนจ่าย PromptPay QR และหยอดเหรียญ สะดวก รวดเร็ว</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="ads-footer">
+        <div class="carousel-dots" id="carousel-dots">
+          <span class="dot active"></span>
+          <span class="dot"></span>
+          <span class="dot"></span>
+        </div>
+        <button class="tap-cta" type="button">
+          <span>แตะหน้าจอเพื่อเลือกเครื่องซักผ้า</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- ==================== หน้า 2: พยากรณ์อากาศ + 6 เครื่องซักผ้า ==================== -->
+    <section class="page" id="page-machines">
+      <header class="top-bar">
+        <div class="top-brand">
+          <span>EASY WASH</span>
+        </div>
+        <button class="lang-toggle" id="lang-btn" onclick="toggleLanguage()" type="button" aria-label="Switch Language">
+          <span class="lang-opt active" data-lang="th">TH</span>
+          <span class="lang-sep">|</span>
+          <span class="lang-opt" data-lang="en">EN</span>
+        </button>
+      </header>
+
+      <div class="page-scroll">
+        <!-- พยากรณ์อากาศอ้างอิงข้อมูลจริง -->
+        <div class="weather-card">
+          <div class="weather-header">
+            <div>
+              <div class="weather-loc">
+                <span>📍</span>
+                <span id="weather-location">เขตมีนบุรี, กรุงเทพฯ</span>
+              </div>
+              <div class="weather-temp-row">
+                <span class="weather-emoji" id="weather-emoji">⏳</span>
+                <div>
+                  <div class="weather-temp" id="weather-temp">--°C</div>
+                  <div class="weather-cond" id="weather-cond">กำลังโหลดพยากรณ์อากาศ...</div>
+                </div>
+              </div>
+            </div>
+            <div class="drying-badge fair" id="drying-badge">
+              กำลังวิเคราะห์<br>สภาพตากผ้า...
+            </div>
+          </div>
+
+          <div class="weather-metrics">
+            <div class="metric-item">
+              <div class="metric-label">ความชื้นสัมพัทธ์</div>
+              <div class="metric-val" id="m-humidity">--%</div>
+            </div>
+            <div class="metric-item">
+              <div class="metric-label">ความเร็วลม</div>
+              <div class="metric-val" id="m-wind">-- กม./ชม.</div>
+            </div>
+            <div class="metric-item">
+              <div class="metric-label">โอกาสฝน (3 ชม.)</div>
+              <div class="metric-val" id="m-rainprob">--%</div>
+            </div>
+          </div>
+
+          <div class="drying-meter-wrap">
+            <span style="font-weight: 700; color: var(--text-dark);">ดัชนีตากผ้า:</span>
+            <div class="drying-bar-bg">
+              <div class="drying-bar-fill" id="drying-bar"></div>
+            </div>
+            <span id="drying-score" style="font-weight: 800; color: var(--orange-main);">--%</span>
+          </div>
+
+          <div class="weather-foot">
+            <span id="weather-updated">แหล่งข้อมูลจริง: Open-Meteo</span>
+            <div style="display:flex; gap:6px;">
+              <button class="gps-btn" onclick="useGPS()" type="button">ใช้พิกัด GPS</button>
+              <button class="gps-btn" onclick="refreshDefaultWeather()" type="button">รีเฟรช</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="section-title">
+          <h2>เลือกเครื่องซักผ้า (6 เครื่อง)</h2>
+          <span class="avail-count" id="avail-count">ว่าง -- เครื่อง</span>
+        </div>
+
+        <div class="machines-grid" id="machines-grid">
+          <!-- Render by JS -->
+        </div>
+
+        <button class="help-trigger-btn" id="help-btn" onclick="openHelpModal()" type="button">
+          ต้องการความช่วยเหลือ?
+        </button>
+      </div>
+    </section>
+
+    <!-- ==================== หน้า 3: ชำระเงิน ==================== -->
+    <section class="page" id="page-payment">
+      <header class="top-bar">
+        <button class="icon-btn" onclick="goToMachines()" type="button">เลือกเครื่องใหม่</button>
+        <div class="top-brand">
+          <span>ชำระเงิน</span>
+        </div>
+        <button class="icon-btn" onclick="goToAds()" type="button">ยกเลิก</button>
+      </header>
+
+      <div class="page-scroll">
+        <!-- สรุปเครื่องที่เลือก -->
+        <div class="pay-summary-card">
+          <div class="pay-sum-left">
+            <div class="pay-sum-icon">
+              <svg width="34" height="34" viewBox="0 0 64 64">
+                <rect x="10" y="6" width="44" height="52" rx="8" fill="#FFF" fill-opacity="0.25" stroke="#FFF" stroke-width="3"/>
+                <circle cx="32" cy="36" r="13" fill="none" stroke="#FFF" stroke-width="3.5"/>
+                <circle cx="32" cy="36" r="5" fill="#FFF"/>
+              </svg>
+            </div>
+            <div>
+              <div style="font-size: 0.78rem; opacity: 0.9;" id="pay-machine-sub">ซักทั่วไป</div>
+              <div style="font-size: 1.15rem; font-weight: 800;" id="pay-machine-name">เครื่องที่ --</div>
+            </div>
+          </div>
+          <div class="pay-sum-price">
+            <div style="font-size: 0.75rem; opacity: 0.9;">ยอดชำระ</div>
+            <div class="big" id="pay-total">0.-</div>
+          </div>
+        </div>
+
+        <!-- เลือกวิธีชำระเงิน -->
+        <div class="pay-tabs">
+          <button class="pay-tab active" onclick="switchPayTab('qr', this)" type="button">PromptPay</button>
+          <button class="pay-tab" onclick="switchPayTab('coin', this)" type="button">หยอดเหรียญ</button>
+        </div>
+
+        <!-- Panel 1: QR PromptPay -->
+        <div class="pay-panel" id="panel-qr">
+          <div style="font-weight: 700; font-size: 0.95rem;">สแกน QR Code เพื่อชำระเงิน</div>
+          <div style="font-size: 0.76rem; color: var(--text-muted);">กรุณาชำระภายใน <span id="qr-timer" style="color:var(--orange-main); font-weight:700;">03:00</span> นาที</div>
+          <div class="qr-frame">
+            <div class="qr-header-badge">THAI QR PAYMENT</div>
+            <svg id="qr-svg" width="150" height="150" viewBox="0 0 150 150"></svg>
+          </div>
+          <button class="primary-pay-btn" onclick="completePayment()" type="button">
+            จำลองสแกนชำระสำเร็จ
+          </button>
+        </div>
+
+        <!-- Panel 2: หยอดเหรียญ / ธนบัตร -->
+        <div class="pay-panel" id="panel-coin" style="display:none;">
+          <div style="font-weight: 700; font-size: 0.95rem;">หยอดเหรียญ 10฿</div>
+          <div style="margin: 12px 0; padding: 12px; background: var(--orange-soft); border-radius: 14px;">
+            <div style="font-size: 0.78rem; color: var(--text-muted);">ยอดเงินที่ใส่แล้ว</div>
+            <div style="font-size: 1.7rem; font-weight: 800; color: var(--orange-main);" id="coin-inserted">0.-</div>
+            <div style="font-size: 0.76rem; color: var(--text-dark);" id="coin-remaining">ขาดอีก 0.-</div>
+          </div>
+          <div class="coin-grid">
+            <button class="coin-btn" onclick="insertMoney(10)" type="button">+10฿</button>
+            <button class="coin-btn" onclick="insertMoney(20)" type="button">+20฿</button>
+            <button class="coin-btn" onclick="insertMoney(50)" type="button">+50฿</button>
+          </div>
+          <button class="primary-pay-btn" id="coin-confirm-btn" onclick="completePayment()" disabled type="button">
+            รอใส่เงินให้ครบจำนวน
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Toast แจ้งเตือน -->
+    <div class="toast" id="toast"></div>
+
+    <!-- Modal ชำระสำเร็จ -->
+    <div class="success-overlay" id="success-overlay">
+      <div class="success-modal">
+        <div style="font-size: 3.4rem; margin-bottom: 6px;">🧺✨</div>
+        <h3 style="font-size: 1.3rem; font-weight: 800; color: var(--orange-main); margin-bottom: 6px;">ชำระเงินสำเร็จ!</h3>
+        <p id="success-detail" style="font-size: 0.88rem; color: var(--text-muted); line-height: 1.5; margin-bottom: 18px;">
+          เครื่องกำลังล็อกฝาถังและเริ่มทำงาน
+        </p>
+        <button class="primary-pay-btn" onclick="finishSuccess()" type="button">
+          ตกลง • ดูสถานะเครื่องซักผ้า
+        </button>
+      </div>
+    </div>
+
+    <!-- Modal วิธีการใช้งาน (ย้ายเข้ามาอยู่ในกรอบ #kiosk) -->
+    <div class="help-overlay" id="help-overlay" onclick="if(event.target === this) closeHelpModal()">
+      <div class="help-modal">
+        <div class="help-modal-header">
+          <div class="help-title">วิธีการใช้งาน</div>
+          <button class="icon-btn" onclick="closeHelpModal()" type="button">X</button>
+        </div>
+
+        <div class="help-modal-body">
+          <!-- ขั้นตอนที่ 1 -->
+          <div class="help-step-card">
+            <div class="help-step-title" id="help-step-1-title">1. นำผ้าใส่ถังและเลือกเครื่องซักผ้า</div>
+            <div class="help-img-box">
+              <!-- หากใช้ไฟล์รูปจริง ให้เปลี่ยน <svg> นี้เป็น <img src="step1.jpg" alt="ขั้นตอนที่ 1"> -->
+              <svg width="160" height="100" viewBox="0 0 160 100">
+                <rect x="20" y="10" width="54" height="80" rx="10" fill="#FFF3E8" stroke="#FF6B00" stroke-width="3"/>
+                <circle cx="47" cy="56" r="18" fill="#FFF" stroke="#FF6B00" stroke-width="3"/>
+                <path d="M36 56 Q42 48 47 56 T58 56" fill="none" stroke="#FF8A2B" stroke-width="2.5"/>
+                <rect x="88" y="10" width="54" height="80" rx="10" fill="#FFFFFF" stroke="#FF6B00" stroke-width="3"/>
+                <circle cx="115" cy="56" r="18" fill="#FFF3E8" stroke="#FF6B00" stroke-width="3"/>
+                <path d="M108 56 L113 61 L123 50" fill="none" stroke="#16A34A" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+            </div>
+            <div class="help-step-desc" id="help-step-1-desc">เลือกเครื่องที่สถานะว่าง ขนาด 12 กก. (30.-) หรือ 14 กก. (40.-)</div>
+          </div>
+
+          <!-- ขั้นตอนที่ 2 -->
+          <div class="help-step-card">
+            <div class="help-step-title" id="help-step-2-title">2. ชำระเงินผ่าน PromptPay หรือหยอดเหรียญ</div>
+            <div class="help-img-box">
+              <!-- หากใช้ไฟล์รูปจริง ให้เปลี่ยน <svg> นี้เป็น <img src="step2.jpg" alt="ขั้นตอนที่ 2"> -->
+              <svg width="160" height="100" viewBox="0 0 160 100">
+                <rect x="26" y="14" width="52" height="72" rx="8" fill="#FFF" stroke="#0E3B6E" stroke-width="2.5"/>
+                <rect x="35" y="24" width="14" height="14" fill="#1E1B18"/>
+                <rect x="55" y="24" width="14" height="14" fill="#1E1B18"/>
+                <rect x="35" y="44" width="14" height="14" fill="#1E1B18"/>
+                <rect x="55" y="44" width="14" height="14" fill="#FF6B00"/>
+                <circle cx="116" cy="50" r="24" fill="#FFF3E8" stroke="#FF6B00" stroke-width="3"/>
+                <text x="116" y="56" text-anchor="middle" font-size="18" font-weight="800" fill="#FF6B00">10฿</text>
+              </svg>
+            </div>
+            <div class="help-step-desc" id="help-step-2-desc">สแกน QR Code บนหน้าจอ หรือหยอดเหรียญให้ครบตามจำนวน</div>
+          </div>
+
+          <!-- ขั้นตอนที่ 3 -->
+          <div class="help-step-card">
+            <div class="help-step-title" id="help-step-3-title">3. รอเครื่องทำงานและรับผ้าเมื่อซักเสร็จ</div>
+            <div class="help-img-box">
+              <!-- หากใช้ไฟล์รูปจริง ให้เปลี่ยน <svg> นี้เป็น <img src="step3.jpg" alt="ขั้นตอนที่ 3"> -->
+              <svg width="160" height="100" viewBox="0 0 160 100">
+                <circle cx="52" cy="50" r="28" fill="#FFF3E8" stroke="#FF6B00" stroke-width="3"/>
+                <polyline points="52,32 52,50 65,56" fill="none" stroke="#FF6B00" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+                <rect x="96" y="24" width="44" height="52" rx="8" fill="#ECFDF5" stroke="#16A34A" stroke-width="3"/>
+                <path d="M108 50 L115 57 L129 43" fill="none" stroke="#16A34A" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+            </div>
+            <div class="help-step-desc" id="help-step-3-desc">ดูเวลานับถอยหลังบนหน้าจอ เมื่อครบเวลาสามารถเปิดถังนำผ้าออกได้ทันที</div>
+          </div>
+        </div>
+
+        <div class="help-modal-footer">
+          <button class="primary-pay-btn help-close-btn" style="margin-top:0;" onclick="closeHelpModal()" type="button">
+            ปิดหน้าต่าง
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    let currentPage = 1;
+    let slideIndex = 0;
+    const totalSlides = 3;
+    let idleTimer = null;
+    let qrCountdownTimer = null;
+
+    let selectedMachineId = null;
+    let insertedMoney = 0;
+
+    let currentLang = 'th';
+    let lastWeatherState = null;
+    let isGPSLocation = false;
+    let currentGPSCoords = { lat: '', lon: '' };
+
+    const DEFAULT_COORDS = { lat: 13.8141, lon: 100.7314, label: 'เขตมีนบุรี, กรุงเทพฯ' };
+
+    const machines = [
+      { id: 1, name: 'เครื่องที่ 01', size: '12 กก.', mode: 'ซักทั่วไป', durationMin: 35, price: 30, status: 'available', remainingSec: 0 },
+      { id: 2, name: 'เครื่องที่ 02', size: '12 กก.', mode: 'ซักทั่วไป', durationMin: 35, price: 30, status: 'available', remainingSec: 0 },
+      { id: 3, name: 'เครื่องที่ 03', size: '12 กก.', mode: 'ซักทั่วไป', durationMin: 35, price: 30, status: 'busy', remainingSec: 12 * 60 + 45 },
+      { id: 4, name: 'เครื่องที่ 04', size: '14 กก.', mode: 'ซักทั่วไป', durationMin: 40, price: 40, status: 'available', remainingSec: 0 },
+      { id: 5, name: 'เครื่องที่ 05', size: '14 กก.', mode: 'ซักทั่วไป', durationMin: 40, price: 40, status: 'available', remainingSec: 0 },
+      { id: 6, name: 'เครื่องที่ 06', size: '14 กก.', mode: 'ซักทั่วไป', durationMin: 40, price: 40, status: 'busy', remainingSec: 4 * 60 + 20 }
+    ];
+
+    function setText(selector, text) {
+      const el = document.querySelector(selector);
+      if (el) el.textContent = text;
+    }
+
+    function getMachineText(m) {
+      const num = String(m.id).padStart(2, '0');
+      const kg = parseInt(m.size, 10) || 12;
+      return currentLang === 'th'
+        ? { name: `เครื่องที่ ${num}`, size: `${kg} กก.`, mode: 'ซักทั่วไป' }
+        : { name: `Machine ${num}`, size: `${kg} kg`, mode: 'Normal Wash' };
+    }
+
+    function toggleLanguage() {
+      currentLang = currentLang === 'th' ? 'en' : 'th';
+      applyLanguage();
+    }
+
+    function applyLanguage() {
+      document.documentElement.lang = currentLang;
+      document.querySelectorAll('#lang-btn .lang-opt').forEach(el => {
+        el.classList.toggle('active', el.dataset.lang === currentLang);
+      });
+
+      const th = currentLang === 'th';
+
+      // หน้า 1: โฆษณา
+      setText('.slide-1 .ad-tag', th ? 'PROMOTION • ซักไว สะอาดลึก' : 'PROMOTION • FAST & DEEP CLEAN');
+      setText('.slide-1 .ad-title', th ? 'ซักเริ่มต้นเพียง 30.-' : 'Starts from 30 THB');
+      setText('.slide-1 .ad-desc', th
+        ? 'ถังซักขนาดใหญ่ 12–14 กก. สะอาดทั่วถึง ซักทั่วไปทันใจทุกวัน'
+        : 'Large 12–14 kg drums for fast, thorough everyday laundry');
+
+      setText('.slide-2 .ad-tag', 'SMART WEATHER CHECK');
+      setText('.slide-2 .ad-title', th ? 'เช็กอากาศตากผ้าให้ฟรี!' : 'Free Drying Weather Check!');
+      setText('.slide-2 .ad-desc', th
+        ? 'รู้ทันทีก่อนซักว่าวันนี้แดดดีหรือเสี่ยงฝนตก ช่วยวางแผนเวลาตากผ้าได้แม่นยำ'
+        : 'Know before you wash if today is sunny or rainy to plan drying time');
+
+      setText('.slide-3 .ad-tag', 'CASHLESS & COIN KIOSK');
+      setText('.slide-3 .ad-title', th ? 'สแกนจ่าย ง่ายใน 3 วิ' : 'Scan & Pay in 3 Seconds');
+      setText('.slide-3 .ad-desc', th
+        ? 'รองรับทั้งสแกนจ่าย PromptPay QR และหยอดเหรียญ สะดวก รวดเร็ว'
+        : 'Supports both PromptPay QR and coin/cash payment quickly');
+
+      setText('.tap-cta span', th ? 'แตะหน้าจอเพื่อเลือกเครื่องซักผ้า' : 'Tap anywhere to select a washer');
+
+      // หน้า 2: สภาพอากาศ + หัวข้อเลือกเครื่อง
+      const metricLabels = document.querySelectorAll('.weather-metrics .metric-label');
+      if (metricLabels[0]) metricLabels[0].textContent = th ? 'ความชื้นสัมพัทธ์' : 'Humidity';
+      if (metricLabels[1]) metricLabels[1].textContent = th ? 'ความเร็วลม' : 'Wind Speed';
+      if (metricLabels[2]) metricLabels[2].textContent = th ? 'โอกาสฝน (3 ชม.)' : 'Rain Prob (3h)';
+
+      setText('.drying-meter-wrap > span:first-child', th ? 'ดัชนีตากผ้า:' : 'Drying Index:');
+
+      const gpsBtns = document.querySelectorAll('.weather-foot .gps-btn');
+      if (gpsBtns[0]) gpsBtns[0].textContent = th ? 'ใช้พิกัด GPS' : 'Use GPS';
+      if (gpsBtns[1]) gpsBtns[1].textContent = th ? 'รีเฟรช' : 'Refresh';
+
+      setText('#page-machines .section-title h2', th ? 'เลือกเครื่องซักผ้า (6 เครื่อง)' : 'Select Washing Machine (6 Units)');
+
+      // ปุ่มความช่วยเหลือ + หน้าต่างวิธีใช้งาน (ย้ายเข้ามาไว้ใน applyLanguage แล้ว)
+      setText('#help-btn', th ? 'ต้องการความช่วยเหลือ?' : 'Need help?');
+      setText('#help-overlay .help-title', th ? 'วิธีการใช้งาน' : 'How to Use');
+      setText('#help-step-1-title', th ? '1. นำผ้าใส่ถังและเลือกเครื่องซักผ้า' : '1. Load laundry and select a machine');
+      setText('#help-step-1-desc', th
+        ? 'เลือกเครื่องที่สถานะว่าง ขนาด 12 กก. (30.-) หรือ 14 กก. (40.-)'
+        : 'Choose an available 12 kg (30 THB) or 14 kg (40 THB) washer.');
+      setText('#help-step-2-title', th ? '2. ชำระเงินผ่าน PromptPay หรือหยอดเหรียญ' : '2. Pay via PromptPay QR or Coins');
+      setText('#help-step-2-desc', th
+        ? 'สแกน QR Code บนหน้าจอ หรือหยอดเหรียญให้ครบตามจำนวน'
+        : 'Scan the PromptPay QR code or insert coins/banknotes.');
+      setText('#help-step-3-title', th ? '3. รอเครื่องทำงานและรับผ้าเมื่อซักเสร็จ' : '3. Wait for the cycle and collect laundry');
+      setText('#help-step-3-desc', th
+        ? 'ดูเวลานับถอยหลังบนหน้าจอ เมื่อครบเวลาสามารถเปิดถังนำผ้าออกได้ทันที'
+        : 'Watch the countdown timer on screen and collect your clothes when done.');
+      setText('#help-overlay .help-close-btn', th ? 'ปิดหน้าต่าง' : 'Close');
+
+      // หน้า 3: ชำระเงิน
+      const payNavBtns = document.querySelectorAll('#page-payment .top-bar .icon-btn');
+      if (payNavBtns[0]) payNavBtns[0].textContent = th ? 'เลือกเครื่องใหม่' : 'Back';
+      if (payNavBtns[1]) payNavBtns[1].textContent = th ? 'ยกเลิก' : 'Cancel';
+
+      setText('#page-payment .top-brand span', th ? 'ชำระเงิน' : 'Payment');
+      setText('.pay-sum-price > div:first-child', th ? 'ยอดชำระ' : 'Total');
+
+      const payTabs = document.querySelectorAll('.pay-tabs .pay-tab');
+      if (payTabs[0]) payTabs[0].textContent = 'PromptPay';
+      if (payTabs[1]) payTabs[1].textContent = th ? 'หยอดเหรียญ' : 'Coin / Cash';
+
+      setText('#panel-qr > div:nth-child(1)', th ? 'สแกน QR Code เพื่อชำระเงิน' : 'Scan QR Code to Pay');
+      const timerEl = document.getElementById('qr-timer');
+      const timerVal = timerEl ? timerEl.textContent : '03:00';
+      const qrSub = document.querySelector('#panel-qr > div:nth-child(2)');
+      if (qrSub) {
+        qrSub.innerHTML = th
+          ? `กรุณาชำระภายใน <span id="qr-timer" style="color:var(--orange-main); font-weight:700;">${timerVal}</span> นาที`
+          : `Please pay within <span id="qr-timer" style="color:var(--orange-main); font-weight:700;">${timerVal}</span> min`;
+      }
+      setText('#panel-qr .primary-pay-btn', th ? 'จำลองสแกนชำระสำเร็จ' : 'Simulate Scan Paid');
+
+      setText('#panel-coin > div:nth-child(1)', th ? 'หยอดเหรียญ 10฿' : 'Insert 10฿ Coins / Banknotes');
+      setText('#panel-coin > div:nth-child(2) > div:first-child', th ? 'ยอดเงินที่ใส่แล้ว' : 'Inserted Amount');
+
+      // Modal สำเร็จ
+      setText('#success-overlay h3', th ? 'ชำระเงินสำเร็จ!' : 'Payment Successful!');
+      setText('#success-overlay .primary-pay-btn', th ? 'ตกลง • ดูสถานะเครื่องซักผ้า' : 'OK • View Machine Status');
+
+      if (selectedMachineId) {
+        const m = machines.find(item => item.id === selectedMachineId);
+        if (m) {
+          const mt = getMachineText(m);
+          setText('#pay-machine-name', `${mt.name} (${mt.size})`);
+          setText('#pay-machine-sub', mt.mode);
+        }
+      }
+
+      updateClock();
+      renderWeather();
+      renderMachines();
+      updateCoinStatus();
+    }
+
+      const th = currentLang === 'th';
+
+      // หน้า 1: โฆษณา
+      setText('.slide-1 .ad-tag', th ? 'PROMOTION • ซักไว สะอาดลึก' : 'PROMOTION • FAST & DEEP CLEAN');
+      setText('.slide-1 .ad-title', th ? 'ซักเริ่มต้นเพียง 30.-' : 'Starts from 30 THB');
+      setText('.slide-1 .ad-desc', th
+        ? 'ถังซักขนาดใหญ่ 12–14 กก. สะอาดทั่วถึง ซักทั่วไปทันใจทุกวัน'
+        : 'Large 12–14 kg drums for fast, thorough everyday laundry');
+
+      setText('.slide-2 .ad-tag', 'SMART WEATHER CHECK');
+      setText('.slide-2 .ad-title', th ? 'เช็กอากาศตากผ้าให้ฟรี!' : 'Free Drying Weather Check!');
+      setText('.slide-2 .ad-desc', th
+        ? 'รู้ทันทีก่อนซักว่าวันนี้แดดดีหรือเสี่ยงฝนตก ช่วยวางแผนเวลาตากผ้าได้แม่นยำ'
+        : 'Know before you wash if today is sunny or rainy to plan drying time');
+
+      setText('.slide-3 .ad-tag', 'CASHLESS & COIN KIOSK');
+      setText('.slide-3 .ad-title', th ? 'สแกนจ่าย ง่ายใน 3 วิ' : 'Scan & Pay in 3 Seconds');
+      setText('.slide-3 .ad-desc', th
+        ? 'รองรับทั้งสแกนจ่าย PromptPay QR และหยอดเหรียญ สะดวก รวดเร็ว'
+        : 'Supports both PromptPay QR and coin/cash payment quickly');
+
+      setText('.tap-cta span', th ? 'แตะหน้าจอเพื่อเลือกเครื่องซักผ้า' : 'Tap anywhere to select a washer');
+
+      // หน้า 2: สภาพอากาศ + หัวข้อเลือกเครื่อง
+      const metricLabels = document.querySelectorAll('.weather-metrics .metric-label');
+      if (metricLabels[0]) metricLabels[0].textContent = th ? 'ความชื้นสัมพัทธ์' : 'Humidity';
+      if (metricLabels[1]) metricLabels[1].textContent = th ? 'ความเร็วลม' : 'Wind Speed';
+      if (metricLabels[2]) metricLabels[2].textContent = th ? 'โอกาสฝน (3 ชม.)' : 'Rain Prob (3h)';
+
+      setText('.drying-meter-wrap > span:first-child', th ? 'ดัชนีตากผ้า:' : 'Drying Index:');
+
+      const gpsBtns = document.querySelectorAll('.weather-foot .gps-btn');
+      if (gpsBtns[0]) gpsBtns[0].textContent = th ? 'ใช้พิกัด GPS' : 'Use GPS';
+      if (gpsBtns[1]) gpsBtns[1].textContent = th ? 'รีเฟรช' : 'Refresh';
+
+      setText('#page-machines .section-title h2', th ? 'เลือกเครื่องซักผ้า (6 เครื่อง)' : 'Select Washing Machine (6 Units)');
+
+      // หน้า 3: ชำระเงิน
+      const payNavBtns = document.querySelectorAll('#page-payment .top-bar .icon-btn');
+      if (payNavBtns[0]) payNavBtns[0].textContent = th ? 'เลือกเครื่องใหม่' : 'Back';
+      if (payNavBtns[1]) payNavBtns[1].textContent = th ? 'ยกเลิก' : 'Cancel';
+
+      setText('#page-payment .top-brand span', th ? 'ชำระเงิน' : 'Payment');
+      setText('.pay-sum-price > div:first-child', th ? 'ยอดชำระ' : 'Total');
+
+      const payTabs = document.querySelectorAll('.pay-tabs .pay-tab');
+      if (payTabs[0]) payTabs[0].textContent = 'PromptPay';
+      if (payTabs[1]) payTabs[1].textContent = th ? 'หยอดเหรียญ' : 'Coin / Cash';
+
+      setText('#panel-qr > div:nth-child(1)', th ? 'สแกน QR Code เพื่อชำระเงิน' : 'Scan QR Code to Pay');
+      const timerEl = document.getElementById('qr-timer');
+      const timerVal = timerEl ? timerEl.textContent : '03:00';
+      const qrSub = document.querySelector('#panel-qr > div:nth-child(2)');
+      if (qrSub) {
+        qrSub.innerHTML = th
+          ? `กรุณาชำระภายใน <span id="qr-timer" style="color:var(--orange-main); font-weight:700;">${timerVal}</span> นาที`
+          : `Please pay within <span id="qr-timer" style="color:var(--orange-main); font-weight:700;">${timerVal}</span> min`;
+      }
+      setText('#panel-qr .primary-pay-btn', th ? 'จำลองสแกนชำระสำเร็จ' : 'Simulate Scan Paid');
+
+      setText('#panel-coin > div:nth-child(1)', th ? 'หยอดเหรียญ 10฿' : 'Insert 10฿ Coins / Banknotes');
+      setText('#panel-coin > div:nth-child(2) > div:first-child', th ? 'ยอดเงินที่ใส่แล้ว' : 'Inserted Amount');
+
+      // Modal สำเร็จ
+      setText('#success-overlay h3', th ? 'ชำระเงินสำเร็จ!' : 'Payment Successful!');
+      setText('#success-overlay .primary-pay-btn', th ? 'ตกลง • ดูสถานะเครื่องซักผ้า' : 'OK • View Machine Status');
+
+      if (selectedMachineId) {
+        const m = machines.find(item => item.id === selectedMachineId);
+        if (m) {
+          const mt = getMachineText(m);
+          setText('#pay-machine-name', `${mt.name} (${mt.size})`);
+          setText('#pay-machine-sub', mt.mode);
+        }
+      }
+
+      updateClock();
+      renderWeather();
+      renderMachines();
+      updateCoinStatus();
+
+    function initBubbles() {
+      const layer = document.getElementById('bubble-layer');
+      for (let i = 0; i < 14; i++) {
+        const b = document.createElement('div');
+        b.className = 'bubble';
+        const size = 14 + Math.random() * 34;
+        b.style.width = size + 'px';
+        b.style.height = size + 'px';
+        b.style.left = Math.random() * 100 + '%';
+        b.style.animationDuration = (7 + Math.random() * 8) + 's';
+        b.style.animationDelay = (-Math.random() * 10) + 's';
+        layer.appendChild(b);
+      }
+    }
+
+    document.getElementById('kiosk').addEventListener('pointerdown', (e) => {
+      const rect = e.currentTarget.getBoundingClientRect();
+      const dot = document.createElement('div');
+      dot.className = 'ripple-dot';
+      dot.style.left = (e.clientX - rect.left) + 'px';
+      dot.style.top = (e.clientY - rect.top) + 'px';
+      e.currentTarget.appendChild(dot);
+      setTimeout(() => dot.remove(), 600);
+      resetIdleTimer();
+    });
+
+    function updateClock() {
+      const now = new Date();
+      document.getElementById('live-clock').textContent = currentLang === 'th'
+        ? now.toLocaleTimeString('th-TH', { hour: '2-digit', minute: '2-digit' }) + ' น.'
+        : now.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', hour12: false });
+    }
+
+    setInterval(() => {
+      if (currentPage === 1) {
+        slideIndex = (slideIndex + 1) % totalSlides;
+        document.getElementById('carousel-track').style.transform = `translateX(-${slideIndex * 100}%)`;
+        const dots = document.querySelectorAll('#carousel-dots .dot');
+        dots.forEach((d, idx) => d.classList.toggle('active', idx === slideIndex));
+      }
+    }, 3800);
+
+    function showPage(pageNum) {
+      currentPage = pageNum;
+      document.getElementById('page-ads').classList.toggle('active', pageNum === 1);
+      document.getElementById('page-machines').classList.toggle('active', pageNum === 2);
+      document.getElementById('page-payment').classList.toggle('active', pageNum === 3);
+
+      if (pageNum !== 3 && qrCountdownTimer) {
+        clearInterval(qrCountdownTimer);
+        qrCountdownTimer = null;
+      }
+      resetIdleTimer();
+    }
+
+    function goToAds() {
+      showPage(1);
+    }
+
+    function goToMachines() {
+      showPage(2);
+    }
+
+    function resetIdleTimer() {
+      if (idleTimer) clearTimeout(idleTimer);
+      if (currentPage !== 1) {
+        idleTimer = setTimeout(() => {
+          showPage(1);
+        }, 60000);
+      }
+    }
+
+    function decodeWMO(code) {
+      const th = currentLang === 'th';
+      if (code === 0) return { text: th ? 'ท้องฟ้าแจ่มใส' : 'Clear Sky', emoji: '☀️' };
+      if (code === 1 || code === 2) return { text: th ? 'แดดสลับเมฆบาง' : 'Partly Cloudy', emoji: '🌤️' };
+      if (code === 3) return { text: th ? 'เมฆมาก' : 'Overcast', emoji: '☁️' };
+      if (code === 45 || code === 48) return { text: th ? 'มีหมอก/ฟ้าหลัว' : 'Foggy', emoji: '🌫️' };
+      if (code >= 51 && code <= 57) return { text: th ? 'ฝนปรอยๆ' : 'Drizzle', emoji: '🌦️' };
+      if (code >= 61 && code <= 67) return { text: th ? 'ฝนตก' : 'Rain', emoji: '🌧️' };
+      if (code >= 80 && code <= 82) return { text: th ? 'ฝนฟ้าคะนอง/ฝนซู่' : 'Rain Showers', emoji: '🌧️' };
+      if (code >= 95) return { text: th ? 'พายุฝนฟ้าคะนอง' : 'Thunderstorm', emoji: '⛈️' };
+      return { text: th ? 'สภาพอากาศทั่วไป' : 'Moderate Weather', emoji: '⛅' };
+    }
+
+    function evaluateDrying({ temp, humidity, wind, rain, cloud, code, maxRainProb3h }) {
+      let score = 88;
+      if (rain > 0 || code >= 51) score -= 65;
+      if (maxRainProb3h >= 60) score -= 35;
+      else if (maxRainProb3h >= 30) score -= 18;
+
+      if (humidity >= 80) score -= 22;
+      else if (humidity >= 70) score -= 10;
+
+      if (cloud >= 80) score -= 12;
+      if (temp >= 31) score += 6;
+      if (wind >= 10) score += 6;
+
+      score = Math.max(8, Math.min(98, Math.round(score)));
+      const th = currentLang === 'th';
+
+      if (rain > 0 || code >= 51 || score < 40) {
+        return {
+          score,
+          cls: 'bad',
+          label: th ? 'ไม่เหมาะตากกลางแจ้ง<br>แนะนำตากในที่ร่ม 🌧️' : 'Poor for Outdoor Drying<br>Dry Indoors 🌧️',
+          barColor: '#DC2626'
+        };
+      }
+      if (maxRainProb3h >= 40 || score < 70) {
+        return {
+          score,
+          cls: 'fair',
+          label: th ? 'พอตากได้ (แห้งช้า)<br>ระวังฝนช่วงถัดไป ⛅' : 'Fair Drying (Slow)<br>Watch for Rain ⛅',
+          barColor: '#D97706'
+        };
+      }
+      return {
+        score,
+        cls: 'good',
+        label: th ? 'เหมาะตากผ้ามาก!<br>แดดดี ผ้าแห้งไว ☀️' : 'Great for Drying!<br>Sunny & Fast Dry ☀️',
+        barColor: '#16A34A'
+      };
+    }
+
+    function renderWeather() {
+      const th = currentLang === 'th';
+      const locText = isGPSLocation
+        ? (th ? `พิกัดปัจจุบัน (${currentGPSCoords.lat}, ${currentGPSCoords.lon})` : `Current GPS (${currentGPSCoords.lat}, ${currentGPSCoords.lon})`)
+        : (th ? 'เขตมีนบุรี, กรุงเทพฯ' : 'Min Buri, Bangkok');
+      document.getElementById('weather-location').textContent = locText;
+
+      if (!lastWeatherState) {
+        document.getElementById('weather-cond').textContent = th ? 'กำลังโหลดพยากรณ์อากาศ...' : 'Loading forecast...';
+        const badge = document.getElementById('drying-badge');
+        badge.className = 'drying-badge fair';
+        badge.innerHTML = th ? 'กำลังวิเคราะห์<br>สภาพตากผ้า...' : 'Analyzing<br>drying weather...';
+        document.getElementById('weather-updated').textContent = th ? 'แหล่งข้อมูลจริง: Open-Meteo' : 'Source: Open-Meteo';
+        return;
+      }
+
+      if (lastWeatherState.isError) {
+        document.getElementById('weather-emoji').textContent = '⚠️';
+        document.getElementById('weather-cond').textContent = th ? 'เชื่อมต่ออากาศไม่สำเร็จ' : 'Weather unavailable';
+        document.getElementById('weather-updated').textContent = th ? 'ตรวจสอบอินเทอร์เน็ตแล้วกดรีเฟรช' : 'Check internet & tap Refresh';
+        return;
+      }
+
+      const w = lastWeatherState;
+      const wmo = decodeWMO(w.code);
+      const drying = evaluateDrying(w);
+
+      document.getElementById('weather-emoji').textContent = wmo.emoji;
+      document.getElementById('weather-temp').textContent = `${w.temp}°C`;
+      document.getElementById('weather-cond').textContent = wmo.text;
+      document.getElementById('m-humidity').textContent = `${w.humidity}%`;
+      document.getElementById('m-wind').textContent = th ? `${w.wind} กม./ชม.` : `${w.wind} km/h`;
+      document.getElementById('m-rainprob').textContent = `${w.maxRainProb3h}%`;
+
+      const badge = document.getElementById('drying-badge');
+      badge.className = `drying-badge ${drying.cls}`;
+      badge.innerHTML = drying.label;
+
+      const bar = document.getElementById('drying-bar');
+      bar.style.width = `${drying.score}%`;
+      bar.style.background = drying.barColor;
+      document.getElementById('drying-score').textContent = `${drying.score}%`;
+
+      document.getElementById('weather-updated').textContent = th
+        ? `อ้างอิงจริง: Open-Meteo (${w.timeStr} น.)`
+        : `Source: Open-Meteo (${w.timeStr})`;
+    }
+
+    async function fetchWeather(lat, lon, label) {
+      if (label) {
+        document.getElementById('weather-location').textContent = label;
+      }
+      document.getElementById('weather-cond').textContent = currentLang === 'th' ? 'กำลังดึงข้อมูลจริง...' : 'Fetching live data...';
+
+      const url = `https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current=temperature_2m,relative_humidity_2m,precipitation,weather_code,cloud_cover,wind_speed_10m&hourly=precipitation_probability&timezone=auto&forecast_days=1`;
+
+      try {
+        const res = await fetch(url);
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        const data = await res.json();
+        const cur = data.current;
+
+        let maxRainProb3h = 0;
+        if (data.hourly && Array.isArray(data.hourly.time) && Array.isArray(data.hourly.precipitation_probability)) {
+          const curHourKey = (cur.time || '').slice(0, 13);
+          let startIdx = data.hourly.time.findIndex(t => t.startsWith(curHourKey));
+          if (startIdx < 0) startIdx = new Date().getHours();
+          const slice = data.hourly.precipitation_probability.slice(startIdx, startIdx + 3);
+          if (slice.length > 0) maxRainProb3h = Math.max(...slice);
+        }
+
+        const timeStr = new Date().toLocaleTimeString('th-TH', { hour: '2-digit', minute: '2-digit' });
+        lastWeatherState = {
+          isError: false,
+          temp: Math.round(cur.temperature_2m),
+          humidity: Math.round(cur.relative_humidity_2m),
+          wind: Math.round(cur.wind_speed_10m),
+          rain: cur.precipitation || 0,
+          cloud: cur.cloud_cover || 0,
+          code: cur.weather_code ?? 0,
+          maxRainProb3h,
+          timeStr
+        };
+        renderWeather();
+      } catch (err) {
+        lastWeatherState = { isError: true };
+        renderWeather();
+      }
+    }
+
+    function refreshDefaultWeather() {
+      isGPSLocation = false;
+      fetchWeather(DEFAULT_COORDS.lat, DEFAULT_COORDS.lon);
+    }
+
+    function useGPS() {
+      const th = currentLang === 'th';
+      if (!navigator.geolocation) {
+        showToast(th ? 'เบราว์เซอร์ไม่รองรับ GPS' : 'GPS not supported');
+        return;
+      }
+      showToast(th ? 'กำลังค้นหาพิกัดปัจจุบัน...' : 'Finding your location...');
+      navigator.geolocation.getCurrentPosition(
+        (pos) => {
+          isGPSLocation = true;
+          currentGPSCoords = {
+            lat: pos.coords.latitude.toFixed(4),
+            lon: pos.coords.longitude.toFixed(4)
+          };
+          fetchWeather(currentGPSCoords.lat, currentGPSCoords.lon);
+        },
+        () => showToast(th ? 'ไม่ได้รับสิทธิ์ GPS ใช้พิกัดเขตมีนบุรีแทน' : 'GPS denied, using Min Buri')
+      );
+    }
+
+    function formatSec(sec) {
+      const m = Math.floor(sec / 60);
+      const s = sec % 60;
+      return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+    }
+
+    function renderMachines() {
+      const th = currentLang === 'th';
+      const grid = document.getElementById('machines-grid');
+      const freeCount = machines.filter(m => m.status === 'available').length;
+      document.getElementById('avail-count').textContent = th
+        ? `ว่าง ${freeCount} / 6 เครื่อง`
+        : `${freeCount} / 6 Available`;
+
+      grid.innerHTML = machines.map(m => {
+        const isFree = m.status === 'available';
+        const mt = getMachineText(m);
+        return `
+          <div class="machine-card ${isFree ? 'available' : 'busy'}" id="mc-${m.id}" onclick="selectMachine(${m.id})">
+            <span class="machine-num">#0${m.id}</span>
+            <span class="machine-status-pill ${isFree ? 'status-free' : 'status-busy'}">
+              ${isFree ? (th ? '● ว่าง' : '● Free') : (th ? '⏳ กำลังซัก' : '⏳ Washing')}
+            </span>
+            <div class="drum-wrap">
+              <svg width="72" height="72" viewBox="0 0 80 80">
+                <rect x="12" y="6" width="56" height="68" rx="12" fill="${isFree ? '#FFF3E8' : '#EFE9E3'}" stroke="${isFree ? '#FF6B00' : '#A89B8F'}" stroke-width="3.5"/>
+                <line x1="12" y1="22" x2="68" y2="22" stroke="${isFree ? '#FF6B00' : '#A89B8F'}" stroke-width="2.5"/>
+                <circle cx="24" cy="14" r="2.8" fill="${isFree ? '#FF6B00' : '#A89B8F'}"/>
+                <circle cx="33" cy="14" r="2.8" fill="#FF9E52"/>
+                <circle cx="40" cy="46" r="18" fill="#FFF" stroke="${isFree ? '#FF6B00' : '#A89B8F'}" stroke-width="3.5"/>
+                <g class="${isFree ? '' : 'drum-spin'}" style="transform-origin: 40px 46px;">
+                  <path d="M29 46 Q35 38 40 46 T51 46" fill="none" stroke="${isFree ? '#FF8A2B' : '#FF6B00'}" stroke-width="3" stroke-linecap="round"/>
+                  ${isFree ? '' : '<circle cx="36" cy="40" r="2.5" fill="#FF6B00"/><circle cx="45" cy="52" r="2.5" fill="#FF6B00"/>'}
+                </g>
+              </svg>
+            </div>
+            <div class="machine-title">${mt.size}</div>
+            <div class="machine-sub">${mt.mode}</div>
+            <div class="machine-price-btn" id="mc-btn-${m.id}">
+              ${isFree ? (th ? `ซักเลย • ${m.price}.-` : `Wash • ฿${m.price}`) : (th ? `เหลือ ${formatSec(m.remainingSec)}` : `Left ${formatSec(m.remainingSec)}`)}
+            </div>
+            ${isFree ? '' : `<button class="skip-btn" onclick="skipMachineCountdown(event, ${m.id})" type="button">${th ? 'ข้ามเวลา (ซักเสร็จ)' : 'Skip (Done)'}</button>`}
+          </div>
+        `;
+      }).join('');
+    }
+
+    setInterval(() => {
+      let changed = false;
+      machines.forEach(m => {
+        if (m.status === 'busy' && m.remainingSec > 0) {
+          m.remainingSec--;
+          const btn = document.getElementById(`mc-btn-${m.id}`);
+          if (btn) btn.textContent = `${currentLang === 'th' ? 'เหลือ' : 'Left'} ${formatSec(m.remainingSec)}`;
+          if (m.remainingSec <= 0) {
+            m.status = 'available';
+            changed = true;
+          }
+        }
+      });
+      if (changed) {
+        renderMachines();
+        showToast(currentLang === 'th' ? 'มีเครื่องซักผ้าซักเสร็จพร้อมใช้งานแล้ว!' : 'A washing machine has finished!');
+      }
+    }, 1000);
+
+    function skipMachineCountdown(e, id) {
+      if (e) e.stopPropagation();
+      const m = machines.find(item => item.id === id);
+      if (!m || m.status !== 'busy') return;
+
+      m.remainingSec = 0;
+      m.status = 'available';
+      renderMachines();
+      const mt = getMachineText(m);
+      showToast(currentLang === 'th' ? `${mt.name} ซักเสร็จเรียบร้อยแล้ว!` : `${mt.name} is ready!`);
+    }
+
+    function selectMachine(id) {
+      const m = machines.find(item => item.id === id);
+      if (!m) return;
+      const mt = getMachineText(m);
+
+      if (m.status !== 'available') {
+        const card = document.getElementById(`mc-${id}`);
+        card.classList.remove('shake');
+        void card.offsetWidth;
+        card.classList.add('shake');
+        showToast(currentLang === 'th'
+          ? `${mt.name} กำลังทำงานอยู่ กรุณาเลือกเครื่องสีส้มที่ว่าง`
+          : `${mt.name} is busy. Please choose an available machine.`);
+        return;
+      }
+
+      selectedMachineId = id;
+      insertedMoney = 0;
+
+      document.getElementById('pay-machine-name').textContent = `${mt.name} (${mt.size})`;
+      document.getElementById('pay-machine-sub').textContent = mt.mode;
+      updateTotalDisplay();
+      resetCoinUI();
+      generateQRPattern();
+      startQRCountdown();
+
+      switchPayTab('qr', document.querySelector('.pay-tab'));
+      showPage(3);
+    }
+
+    function getGrandTotal() {
+      const m = machines.find(item => item.id === selectedMachineId);
+      return m ? m.price : 0;
+    }
+
+    function updateTotalDisplay() {
+      const total = getGrandTotal();
+      document.getElementById('pay-total').textContent = `${total}.-`;
+      updateCoinStatus();
+    }
+
+    function switchPayTab(type, btn) {
+      document.querySelectorAll('.pay-tab').forEach(t => t.classList.remove('active'));
+      if (btn) btn.classList.add('active');
+
+      document.getElementById('panel-qr').style.display = type === 'qr' ? 'block' : 'none';
+      document.getElementById('panel-coin').style.display = type === 'coin' ? 'block' : 'none';
+    }
+
+    function generateQRPattern() {
+      const svg = document.getElementById('qr-svg');
+      const cells = 15;
+      const size = 10;
+      let html = '<rect width="150" height="150" fill="#FFF"/>';
+      const drawFinder = (x, y) => `
+        <rect x="${x}" y="${y}" width="30" height="30" fill="#1E1B18"/>
+        <rect x="${x+4}" y="${y+4}" width="22" height="22" fill="#FFF"/>
+        <rect x="${x+8}" y="${y+8}" width="14" height="14" fill="#1E1B18"/>
+      `;
+      html += drawFinder(0, 0) + drawFinder(120, 0) + drawFinder(0, 120);
+
+      for (let r = 0; r < cells; r++) {
+        for (let c = 0; c < cells; c++) {
+          const inFinder = (r < 4 && c < 4) || (r < 4 && c > 10) || (r > 10 && c < 4);
+          if (!inFinder && Math.random() > 0.48) {
+            html += `<rect x="${c * size}" y="${r * size}" width="${size - 1}" height="${size - 1}" fill="#1E1B18"/>`;
+          }
+        }
+      }
+      svg.innerHTML = html;
+    }
+
+    function startQRCountdown() {
+      if (qrCountdownTimer) clearInterval(qrCountdownTimer);
+      let sec = 180;
+      document.getElementById('qr-timer').textContent = formatSec(sec);
+      qrCountdownTimer = setInterval(() => {
+        sec--;
+        if (sec <= 0) {
+          clearInterval(qrCountdownTimer);
+          showToast(currentLang === 'th' ? 'QR หมดอายุ กรุณาเลือกเครื่องใหม่' : 'QR expired, please select again');
+          goToMachines();
+          return;
+        }
+        document.getElementById('qr-timer').textContent = formatSec(sec);
+      }, 1000);
+    }
+
+    function resetCoinUI() {
+      insertedMoney = 0;
+      updateCoinStatus();
+    }
+
+    function insertMoney(amount) {
+      insertedMoney += amount;
+      updateCoinStatus();
+    }
+
+    function updateCoinStatus() {
+      const th = currentLang === 'th';
+      const total = getGrandTotal();
+      const diff = Math.max(0, total - insertedMoney);
+      document.getElementById('coin-inserted').textContent = `${insertedMoney}.-`;
+      const remEl = document.getElementById('coin-remaining');
+      const btn = document.getElementById('coin-confirm-btn');
+
+      if (diff === 0 && total > 0) {
+        const change = insertedMoney - total;
+        remEl.textContent = change > 0
+          ? (th ? `ครบแล้ว (เงินทอน ${change}.-)` : `Paid (Change ฿${change})`)
+          : (th ? 'ครบจำนวนแล้ว กดเริ่มซักได้เลย!' : 'Exact amount! Ready to wash');
+        btn.disabled = false;
+        btn.textContent = th ? 'ยืนยันและเริ่มซักผ้า' : 'Confirm & Start Wash';
+      } else {
+        remEl.textContent = th ? `ขาดอีก ${diff}.-` : `Remaining ฿${diff}`;
+        btn.disabled = true;
+        btn.textContent = th ? 'รอใส่เงินให้ครบจำนวน' : 'Waiting for full payment';
+      }
+    }
+
+    function completePayment() {
+      const m = machines.find(item => item.id === selectedMachineId);
+      if (!m) return;
+      if (qrCountdownTimer) clearInterval(qrCountdownTimer);
+
+      m.status = 'busy';
+      m.remainingSec = m.durationMin * 60;
+
+      const mt = getMachineText(m);
+      document.getElementById('success-detail').textContent = currentLang === 'th'
+        ? `${mt.name} (${mt.size}) ยอดชำระ ${getGrandTotal()}.- เริ่มซักอัตโนมัติ (${m.durationMin} นาที)`
+        : `${mt.name} (${mt.size}) Total ฿${getGrandTotal()} — Washing started (${m.durationMin} min)`;
+      document.getElementById('success-overlay').classList.add('show');
+    }
+
+    function finishSuccess() {
+      document.getElementById('success-overlay').classList.remove('show');
+      renderMachines();
+      showPage(2);
+    }
+
+    function openHelpModal() {
+      document.getElementById('help-overlay').classList.add('show');
+    }
+
+    function closeHelpModal() {
+      document.getElementById('help-overlay').classList.remove('show');
+    }
+
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.classList.add('show');
+      setTimeout(() => t.classList.remove('show'), 2600);
+    }
+
+    initBubbles();
+    updateClock();
+    setInterval(updateClock, 15000);
+    renderMachines();
+    refreshDefaultWeather();
+  </script>
+</body>
+</html>
