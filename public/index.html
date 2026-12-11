@@ -1364,9 +1364,11 @@
     <!-- ==================== หน้า 4: กรอกเบอร์โทรรับแจ้งเตือน (บังคับ) ==================== -->
     <section class="page" id="page-phone">
       <header class="top-bar">
+        <button class="icon-btn" id="phone-back-btn" onclick="goBackToPayment()" type="button">ย้อนกลับ</button>
         <div class="top-brand">
           <span id="phone-title">รับแจ้งเตือนทาง SMS</span>
         </div>
+        <span style="min-width: 64px;" aria-hidden="true"></span>
       </header>
 
       <div class="page-scroll">
@@ -1391,9 +1393,11 @@
 
         <div class="pay-panel phone-panel">
           <div class="phone-heading" id="phone-heading">กรอกเบอร์โทรศัพท์มือถือ</div>
-          <div class="phone-sub" id="phone-sub">เราจะส่ง SMS แจ้งก่อนซักเสร็จ 10 นาที และเมื่อซักเสร็จ</div>
-
-          <div class="phone-display empty" id="phone-display" aria-live="polite">
+        <div class="phone-sub" id="phone-sub">เราจะส่ง SMS แจ้งก่อนซักเสร็จ 10 นาที และเมื่อซักเสร็จ</div>
+     <div id="phone-timer-wrap" style="font-size: 0.78rem; color: var(--text-muted); margin-top: 4px;">
+     กรุณากรอกภายใน <span id="phone-timer" style="color:var(--orange-main); font-weight:700;">03:00</span> นาที
+    </div>
+<div class="phone-display empty" id="phone-display" aria-live="polite">
             <span id="phone-digits">ใส่เบอร์ 10 หลัก</span>
           </div>
           <div class="phone-error" id="phone-error" role="alert"></div>
@@ -1505,6 +1509,9 @@
   </div>
 
   <script>
+
+    let phoneCountdownTimer = null;
+    let phoneTimeLeft = 180;
     let currentPage = 1;
     let slideIndex = 0;
     const totalSlides = 3;
@@ -1798,6 +1805,10 @@
         clearInterval(qrCountdownTimer);
         qrCountdownTimer = null;
       }
+      if (pageNum !== 4 && phoneCountdownTimer) {
+        clearInterval(phoneCountdownTimer);
+        phoneCountdownTimer = null;
+      }
       resetIdleTimer();
     }
 
@@ -1811,15 +1822,7 @@
 
     function resetIdleTimer() {
       if (idleTimer) clearTimeout(idleTimer);
-      if (currentPage === 4) {
-        // หน้ากรอกเบอร์รอได้นานกว่า (3 นาที) กันตู้ค้างหน้าให้คนถัดไป
-        idleTimer = setTimeout(() => {
-          phoneDigits = '';
-          phoneMachineId = null;
-          showToast(currentLang === 'th' ? 'ยังไม่ได้ตั้งการแจ้งเตือน SMS' : 'SMS notification was not set');
-          showPage(2);
-        }, 180000);
-      } else if (currentPage !== 1) {
+      if (currentPage !== 1 && currentPage !== 4) {
         idleTimer = setTimeout(() => {
           showPage(1);
         }, 60000);
@@ -2205,7 +2208,53 @@
       phoneDigits = '';
       phoneBusy = false;
       applyPhoneLanguage();
+      startPhoneCountdown();
       showPage(4);
+    }
+
+    function goBackToPayment() {
+      if (phoneBusy) return;
+      if (phoneCountdownTimer) {
+        clearInterval(phoneCountdownTimer);
+        phoneCountdownTimer = null;
+      }
+      if (phoneMachineId) {
+        const m = machines.find(item => item.id === phoneMachineId);
+        if (m && m.status === 'busy') {
+          m.status = 'available';
+          m.remainingSec = 0;
+          renderMachines();
+        }
+        selectedMachineId = phoneMachineId;
+      }
+      phoneDigits = '';
+      phoneMachineId = null;
+      resetCoinUI();
+      startQRCountdown();
+      showPage(3);
+    }
+
+    function startPhoneCountdown() {
+      if (phoneCountdownTimer) clearInterval(phoneCountdownTimer);
+      phoneTimeLeft = 180;
+      const timerEl = document.getElementById('phone-timer');
+      if (timerEl) timerEl.textContent = formatSec(phoneTimeLeft);
+
+      phoneCountdownTimer = setInterval(() => {
+        if (phoneBusy) return;
+        phoneTimeLeft--;
+        const el = document.getElementById('phone-timer');
+        if (el) el.textContent = formatSec(Math.max(0, phoneTimeLeft));
+        if (phoneTimeLeft <= 0) {
+          clearInterval(phoneCountdownTimer);
+          phoneCountdownTimer = null;
+          phoneDigits = '';
+          phoneMachineId = null;
+          renderMachines();
+          showToast(currentLang === 'th' ? 'หมดเวลาการกรอกเบอร์ SMS' : 'SMS entry timed out');
+          showPage(2);
+        }
+      }, 1000);
     }
 
     /* ================= หน้ากรอกเบอร์ + ส่งข้อมูลไปเซิร์ฟเวอร์ ================= */
@@ -2255,6 +2304,15 @@
 
     function applyPhoneLanguage() {
       const th = currentLang === 'th';
+      setText('#phone-back-btn', th ? 'ย้อนกลับ' : 'Back');
+      const phoneTimerEl = document.getElementById('phone-timer');
+      const phoneTimerVal = phoneTimerEl ? phoneTimerEl.textContent : '03:00';
+      const phoneTimerWrap = document.getElementById('phone-timer-wrap');
+      if (phoneTimerWrap) {
+        phoneTimerWrap.innerHTML = th
+          ? `กรุณากรอกภายใน <span id="phone-timer" style="color:var(--orange-main); font-weight:700;">${phoneTimerVal}</span> นาที`
+          : `Please enter within <span id="phone-timer" style="color:var(--orange-main); font-weight:700;">${phoneTimerVal}</span> min`;
+      }
       setText('#phone-title', th ? 'รับแจ้งเตือนทาง SMS' : 'SMS Notifications');
       setText('#phone-finish-label', th ? 'คาดว่าเสร็จ' : 'Done around');
       setText('#phone-heading', th ? 'กรอกเบอร์โทรศัพท์มือถือ' : 'Enter your mobile number');
@@ -2280,6 +2338,11 @@
     }
 
     async function submitPhone() {
+      if (phoneCountdownTimer) {
+          clearInterval(phoneCountdownTimer);
+          phoneCountdownTimer = null;
+        }
+        
       if (phoneBusy || !PHONE_RE.test(phoneDigits)) return;
       const m = machines.find(item => item.id === phoneMachineId);
       if (!m) return;
