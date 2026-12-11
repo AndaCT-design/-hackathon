@@ -6,7 +6,7 @@
   <title>EASY WASH</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&family=Prompt:wght@500;600;700&display=swap" rel="stylesheet">
   <style>
     :root {
       --orange-main: #FF6B00;
@@ -14,7 +14,7 @@
       --orange-deep: #E55600;
       --orange-soft: #FFF3E8;
       --orange-border: #FFD8BA;
-      --white: #FFFFFF; 
+      --white: #FFFFFF;
       --text-dark: #2B2118;
       --text-muted: #7A6858;
       --green: #16A34A;
@@ -23,6 +23,8 @@
       --amber-bg: #FFFBEB;
       --red: #DC2626;
       --red-bg: #FEF2F2;
+      --font-body: 'IBM Plex Sans Thai', 'Noto Sans Thai', 'Sarabun', system-ui, sans-serif;
+      --font-display: 'Prompt', 'IBM Plex Sans Thai', 'Noto Sans Thai', sans-serif;
       --shadow-card: 0 10px 25px -5px rgba(255, 107, 0, 0.14), 0 4px 10px -4px rgba(0, 0, 0, 0.06);
     }
 
@@ -35,7 +37,10 @@
     }
 
     body {
-      font-family: 'Prompt', sans-serif;
+      font-family: var(--font-body);
+      line-height: 1.45;
+      -webkit-font-smoothing: antialiased;
+      text-rendering: optimizeLegibility;
       background: radial-gradient(circle at top, #38281E 0%, #171310 100%);
       min-height: 100vh;
       display: flex;
@@ -144,7 +149,7 @@
       color: var(--orange-main);
       padding: 8px 16px;
       border-radius: 999px;
-      font-weight: 800;
+      font-weight: 700;
       font-size: 1rem;
       letter-spacing: 0.5px;
       display: flex;
@@ -224,7 +229,7 @@
 
     .ad-title {
       font-size: 2rem;
-      font-weight: 800;
+      font-weight: 700;
       line-height: 1.2;
       color: var(--white);
       text-shadow: 0 3px 12px rgba(140, 50, 0, 0.25);
@@ -319,7 +324,7 @@
       display: flex;
       align-items: center;
       gap: 10px;
-      font-weight: 800;
+      font-weight: 700;
       font-size: 1.15rem;
     }
 
@@ -442,7 +447,7 @@
 
     .weather-temp {
       font-size: 1.75rem;
-      font-weight: 800;
+      font-weight: 700;
       color: var(--orange-main);
       line-height: 1;
     }
@@ -611,7 +616,7 @@
       background: var(--orange-soft);
       color: var(--orange-main);
       font-size: 0.72rem;
-      font-weight: 800;
+      font-weight: 700;
       padding: 2px 8px;
       border-radius: 8px;
     }
@@ -735,7 +740,7 @@
 
     .pay-sum-price .big {
       font-size: 1.85rem;
-      font-weight: 800;
+      font-weight: 700;
       line-height: 1;
     }
 
@@ -807,7 +812,7 @@
       border-radius: 14px;
       padding: 10px;
       font-family: inherit;
-      font-weight: 800;
+      font-weight: 700;
       font-size: 0.95rem;
       cursor: pointer;
       transition: transform 0.12s;
@@ -952,7 +957,7 @@
 
     .help-title {
       font-size: 1.08rem;
-      font-weight: 800;
+      font-weight: 700;
     }
 
     .help-modal-body {
@@ -1013,6 +1018,98 @@
     @keyframes popIn {
       from { transform: scale(0.75); opacity: 0; }
       to { transform: scale(1); opacity: 1; }
+    }
+
+    /* ฟอนต์หัวข้อ/ตัวเลขเด่น ใช้ Prompt ส่วนเนื้อหาใช้ IBM Plex Sans Thai */
+    .brand-pill, .top-brand, .ad-title, .weather-temp, .section-title h2,
+    .machine-title, .machine-num, .machine-price-btn, .pay-sum-price .big,
+    .phone-display, .key-btn, .success-modal h3 {
+      font-family: var(--font-display);
+    }
+    .pay-sum-price .big, .phone-display, .key-btn, .machine-price-btn, .weather-temp {
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* ================= PAGE 4: กรอกเบอร์โทรรับแจ้งเตือน ================= */
+    #page-phone { background: #FFF9F4; }
+
+    .phone-panel { padding: 16px 16px 14px; }
+
+    .phone-heading { font-weight: 700; font-size: 1rem; }
+
+    .phone-sub {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      margin-top: 2px;
+      line-height: 1.5;
+    }
+
+    .phone-display {
+      margin: 12px 0 4px;
+      padding: 10px 12px;
+      min-height: 62px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 16px;
+      border: 2px solid var(--orange-main);
+      background: var(--orange-soft);
+      font-size: 1.85rem;
+      font-weight: 600;
+      letter-spacing: 1.5px;
+      color: var(--text-dark);
+      transition: border-color 0.2s, background 0.2s;
+    }
+
+    .phone-display.empty {
+      font-family: var(--font-body);
+      font-size: 1rem;
+      font-weight: 500;
+      letter-spacing: 0;
+      color: var(--text-muted);
+      border-style: dashed;
+    }
+
+    .phone-display.invalid { border-color: var(--red); background: var(--red-bg); }
+
+    .phone-error {
+      min-height: 20px;
+      font-size: 0.78rem;
+      font-weight: 500;
+      color: var(--red);
+      margin-bottom: 6px;
+    }
+
+    .keypad {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    .key-btn {
+      height: 52px;
+      border: 1.5px solid var(--orange-border);
+      border-radius: 14px;
+      background: var(--white);
+      color: var(--text-dark);
+      font-size: 1.35rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 0.1s, background 0.15s;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .key-btn:active { transform: scale(0.94); background: var(--orange-soft); }
+    .key-btn.util { font-family: var(--font-body); font-size: 0.95rem; font-weight: 600; color: var(--orange-deep); background: var(--orange-soft); }
+    .key-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+
+    .phone-note {
+      margin-top: 10px;
+      font-size: 0.72rem;
+      color: var(--text-muted);
+      line-height: 1.5;
     }
   </style>
 </head>
@@ -1166,7 +1263,7 @@
             <div class="drying-bar-bg">
               <div class="drying-bar-fill" id="drying-bar"></div>
             </div>
-            <span id="drying-score" style="font-weight: 800; color: var(--orange-main);">--%</span>
+            <span id="drying-score" style="font-weight: 700; color: var(--orange-main);">--%</span>
           </div>
 
           <div class="weather-foot">
@@ -1216,7 +1313,7 @@
             </div>
             <div>
               <div style="font-size: 0.78rem; opacity: 0.9;" id="pay-machine-sub">ซักทั่วไป</div>
-              <div style="font-size: 1.15rem; font-weight: 800;" id="pay-machine-name">เครื่องที่ --</div>
+              <div style="font-size: 1.15rem; font-weight: 700;" id="pay-machine-name">เครื่องที่ --</div>
             </div>
           </div>
           <div class="pay-sum-price">
@@ -1249,7 +1346,7 @@
           <div style="font-weight: 700; font-size: 0.95rem;">หยอดเหรียญ 10฿</div>
           <div style="margin: 12px 0; padding: 12px; background: var(--orange-soft); border-radius: 14px;">
             <div style="font-size: 0.78rem; color: var(--text-muted);">ยอดเงินที่ใส่แล้ว</div>
-            <div style="font-size: 1.7rem; font-weight: 800; color: var(--orange-main);" id="coin-inserted">0.-</div>
+            <div style="font-size: 1.7rem; font-weight: 700; color: var(--orange-main);" id="coin-inserted">0.-</div>
             <div style="font-size: 0.76rem; color: var(--text-dark);" id="coin-remaining">ขาดอีก 0.-</div>
           </div>
           <div class="coin-grid">
@@ -1264,6 +1361,63 @@
       </div>
     </section>
 
+    <!-- ==================== หน้า 4: กรอกเบอร์โทรรับแจ้งเตือน (บังคับ) ==================== -->
+    <section class="page" id="page-phone">
+      <header class="top-bar">
+        <div class="top-brand">
+          <span id="phone-title">รับแจ้งเตือนทาง SMS</span>
+        </div>
+      </header>
+
+      <div class="page-scroll">
+        <div class="pay-summary-card">
+          <div class="pay-sum-left">
+            <div class="pay-sum-icon">
+              <svg width="34" height="34" viewBox="0 0 64 64" fill="none" stroke="#FFF" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="32" cy="32" r="22" fill="#FFF" fill-opacity="0.25"/>
+                <polyline points="32,18 32,32 42,38"/>
+              </svg>
+            </div>
+            <div>
+              <div style="font-size: 0.78rem; opacity: 0.9;" id="phone-machine-sub">ซักทั่วไป</div>
+              <div style="font-size: 1.15rem; font-weight: 700;" id="phone-machine-name">เครื่องที่ --</div>
+            </div>
+          </div>
+          <div class="pay-sum-price">
+            <div style="font-size: 0.75rem; opacity: 0.9;" id="phone-finish-label">คาดว่าเสร็จ</div>
+            <div class="big" id="phone-finish-time">--:--</div>
+          </div>
+        </div>
+
+        <div class="pay-panel phone-panel">
+          <div class="phone-heading" id="phone-heading">กรอกเบอร์โทรศัพท์มือถือ</div>
+          <div class="phone-sub" id="phone-sub">เราจะส่ง SMS แจ้งก่อนซักเสร็จ 10 นาที และเมื่อซักเสร็จ</div>
+
+          <div class="phone-display empty" id="phone-display" aria-live="polite">
+            <span id="phone-digits">ใส่เบอร์ 10 หลัก</span>
+          </div>
+          <div class="phone-error" id="phone-error" role="alert"></div>
+
+          <div class="keypad" id="keypad">
+            <button class="key-btn" type="button" onclick="pressKey('1')">1</button><button class="key-btn" type="button" onclick="pressKey('2')">2</button><button class="key-btn" type="button" onclick="pressKey('3')">3</button><button class="key-btn" type="button" onclick="pressKey('4')">4</button><button class="key-btn" type="button" onclick="pressKey('5')">5</button><button class="key-btn" type="button" onclick="pressKey('6')">6</button><button class="key-btn" type="button" onclick="pressKey('7')">7</button><button class="key-btn" type="button" onclick="pressKey('8')">8</button><button class="key-btn" type="button" onclick="pressKey('9')">9</button>
+            <button class="key-btn util" id="key-clear" type="button" onclick="pressKey('clear')">ล้าง</button>
+            <button class="key-btn" type="button" onclick="pressKey('0')">0</button>
+            <button class="key-btn util" id="key-back" type="button" onclick="pressKey('back')" aria-label="Backspace">
+              <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M21 5H9l-6 7 6 7h12a1 1 0 0 0 1-1V6a1 1 0 0 0-1-1z"/>
+                <line x1="12" y1="9" x2="18" y2="15"/><line x1="18" y1="9" x2="12" y2="15"/>
+              </svg>
+            </button>
+          </div>
+
+          <button class="primary-pay-btn" id="phone-submit-btn" onclick="submitPhone()" disabled type="button">
+            ยืนยันและรับการแจ้งเตือน
+          </button>
+          <div class="phone-note" id="phone-note">ใช้เบอร์นี้เพื่อแจ้งสถานะของเครื่องนี้เท่านั้น และจะถูกลบออกจากระบบหลังส่งแจ้งเตือนครบ</div>
+        </div>
+      </div>
+    </section>
+
     <!-- Toast แจ้งเตือน -->
     <div class="toast" id="toast"></div>
 
@@ -1271,8 +1425,8 @@
     <div class="success-overlay" id="success-overlay">
       <div class="success-modal">
         <div style="font-size: 3.4rem; margin-bottom: 6px;">🧺✨</div>
-        <h3 style="font-size: 1.3rem; font-weight: 800; color: var(--orange-main); margin-bottom: 6px;">ชำระเงินสำเร็จ!</h3>
-        <p id="success-detail" style="font-size: 0.88rem; color: var(--text-muted); line-height: 1.5; margin-bottom: 18px;">
+        <h3 style="font-size: 1.3rem; font-weight: 700; color: var(--orange-main); margin-bottom: 6px;">ชำระเงินสำเร็จ!</h3>
+        <p id="success-detail" style="font-size: 0.88rem; color: var(--text-muted); line-height: 1.6; margin-bottom: 18px; white-space: pre-line;">
           เครื่องกำลังล็อกฝาถังและเริ่มทำงาน
         </p>
         <button class="primary-pay-btn" onclick="finishSuccess()" type="button">
@@ -1319,7 +1473,7 @@
                 <rect x="35" y="44" width="14" height="14" fill="#1E1B18"/>
                 <rect x="55" y="44" width="14" height="14" fill="#FF6B00"/>
                 <circle cx="116" cy="50" r="24" fill="#FFF3E8" stroke="#FF6B00" stroke-width="3"/>
-                <text x="116" y="56" text-anchor="middle" font-size="18" font-weight="800" fill="#FF6B00">10฿</text>
+                <text x="116" y="56" text-anchor="middle" font-size="18" font-weight="700" fill="#FF6B00">10฿</text>
               </svg>
             </div>
             <div class="help-step-desc" id="help-step-2-desc">สแกน QR Code บนหน้าจอ หรือหยอดเหรียญให้ครบตามจำนวน</div>
@@ -1356,6 +1510,16 @@
     const totalSlides = 3;
     let idleTimer = null;
     let qrCountdownTimer = null;
+
+    // ===== ตั้งค่าการแจ้งเตือน SMS =====
+    // เปิดหน้านี้ผ่าน server.js (เช่น http://localhost:3000) ปล่อยว่างไว้ได้เลย
+    // ถ้าแยกโฮสต์หน้าเว็บกับเซิร์ฟเวอร์ ให้ใส่เช่น 'https://wash.example.com'
+    const API_BASE = '';
+    const NOTIFY_LEAD_MIN = 10;                 // แจ้งเตือนก่อนซักเสร็จกี่นาที
+    const PHONE_RE = /^0[6-9]\d{8}$/;           // เบอร์มือถือไทย 10 หลัก
+    let phoneDigits = '';
+    let phoneBusy = false;
+    let phoneMachineId = null;
 
     let selectedMachineId = null;
     let insertedMoney = 0;
@@ -1493,6 +1657,7 @@
         }
       }
 
+      applyPhoneLanguage();
       updateClock();
       renderWeather();
       renderMachines();
@@ -1627,6 +1792,7 @@
       document.getElementById('page-ads').classList.toggle('active', pageNum === 1);
       document.getElementById('page-machines').classList.toggle('active', pageNum === 2);
       document.getElementById('page-payment').classList.toggle('active', pageNum === 3);
+      document.getElementById('page-phone').classList.toggle('active', pageNum === 4);
 
       if (pageNum !== 3 && qrCountdownTimer) {
         clearInterval(qrCountdownTimer);
@@ -1645,7 +1811,15 @@
 
     function resetIdleTimer() {
       if (idleTimer) clearTimeout(idleTimer);
-      if (currentPage !== 1) {
+      if (currentPage === 4) {
+        // หน้ากรอกเบอร์รอได้นานกว่า (3 นาที) กันตู้ค้างหน้าให้คนถัดไป
+        idleTimer = setTimeout(() => {
+          phoneDigits = '';
+          phoneMachineId = null;
+          showToast(currentLang === 'th' ? 'ยังไม่ได้ตั้งการแจ้งเตือน SMS' : 'SMS notification was not set');
+          showPage(2);
+        }, 180000);
+      } else if (currentPage !== 1) {
         idleTimer = setTimeout(() => {
           showPage(1);
         }, 60000);
@@ -2020,17 +2194,138 @@
 
     function completePayment() {
       const m = machines.find(item => item.id === selectedMachineId);
-      if (!m) return;
+      if (!m || m.status !== 'available') return;
       if (qrCountdownTimer) clearInterval(qrCountdownTimer);
 
       m.status = 'busy';
       m.remainingSec = m.durationMin * 60;
 
-      const mt = getMachineText(m);
-      document.getElementById('success-detail').textContent = currentLang === 'th'
-        ? `${mt.name} (${mt.size}) ยอดชำระ ${getGrandTotal()}.- เริ่มซักอัตโนมัติ (${m.durationMin} นาที)`
-        : `${mt.name} (${mt.size}) Total ฿${getGrandTotal()} — Washing started (${m.durationMin} min)`;
-      document.getElementById('success-overlay').classList.add('show');
+      // ชำระเงินแล้ว -> บังคับกรอกเบอร์โทรก่อนจบขั้นตอน
+      phoneMachineId = m.id;
+      phoneDigits = '';
+      phoneBusy = false;
+      applyPhoneLanguage();
+      showPage(4);
+    }
+
+    /* ================= หน้ากรอกเบอร์ + ส่งข้อมูลไปเซิร์ฟเวอร์ ================= */
+    function formatPhone(d) {
+      return [d.slice(0, 3), d.slice(3, 6), d.slice(6, 10)].filter(Boolean).join('-');
+    }
+
+    function phoneErrorText() {
+      const th = currentLang === 'th';
+      const bad = (phoneDigits.length >= 2 && !/^0[6-9]/.test(phoneDigits)) ||
+                  (phoneDigits.length === 10 && !PHONE_RE.test(phoneDigits));
+      if (bad) return th ? 'กรอกเบอร์มือถือไทย เช่น 08x-xxx-xxxx' : 'Enter a Thai mobile number, e.g. 08x-xxx-xxxx';
+      return '';
+    }
+
+    function renderPhone() {
+      const th = currentLang === 'th';
+      const disp = document.getElementById('phone-display');
+      const err = phoneErrorText();
+      document.getElementById('phone-digits').textContent =
+        formatPhone(phoneDigits) || (th ? 'ใส่เบอร์ 10 หลัก' : 'Enter 10 digits');
+      disp.classList.toggle('empty', !phoneDigits);
+      disp.classList.toggle('invalid', !!err);
+      setText('#phone-error', err);
+      const btn = document.getElementById('phone-submit-btn');
+      btn.disabled = phoneBusy || !PHONE_RE.test(phoneDigits);
+      btn.textContent = phoneBusy
+        ? (th ? 'กำลังบันทึก...' : 'Saving...')
+        : (th ? 'ยืนยันและรับการแจ้งเตือน' : 'Confirm & Notify Me');
+      document.querySelectorAll('#keypad .key-btn').forEach(b => { b.disabled = phoneBusy; });
+    }
+
+    function pressKey(k) {
+      if (phoneBusy) return;
+      if (k === 'clear') phoneDigits = '';
+      else if (k === 'back') phoneDigits = phoneDigits.slice(0, -1);
+      else if (phoneDigits.length < 10) phoneDigits += k;
+      renderPhone();
+    }
+
+    document.addEventListener('keydown', (e) => {
+      if (currentPage !== 4) return;
+      if (/^\d$/.test(e.key)) pressKey(e.key);
+      else if (e.key === 'Backspace') pressKey('back');
+      else if (e.key === 'Enter') submitPhone();
+    });
+
+    function applyPhoneLanguage() {
+      const th = currentLang === 'th';
+      setText('#phone-title', th ? 'รับแจ้งเตือนทาง SMS' : 'SMS Notifications');
+      setText('#phone-finish-label', th ? 'คาดว่าเสร็จ' : 'Done around');
+      setText('#phone-heading', th ? 'กรอกเบอร์โทรศัพท์มือถือ' : 'Enter your mobile number');
+      setText('#phone-sub', th
+        ? `เราจะส่ง SMS แจ้งก่อนซักเสร็จ ${NOTIFY_LEAD_MIN} นาที และเมื่อซักเสร็จ`
+        : `We will text you ${NOTIFY_LEAD_MIN} minutes before and when your laundry is done.`);
+      setText('#phone-note', th
+        ? 'ใช้เบอร์นี้เพื่อแจ้งสถานะของเครื่องนี้เท่านั้น และจะถูกลบออกจากระบบหลังส่งแจ้งเตือนครบ'
+        : 'Your number is used only for this machine and is deleted after the notifications are sent.');
+      setText('#key-clear', th ? 'ล้าง' : 'Clear');
+
+      const m = machines.find(item => item.id === phoneMachineId);
+      if (m) {
+        const mt = getMachineText(m);
+        setText('#phone-machine-name', `${mt.name} (${mt.size})`);
+        setText('#phone-machine-sub', mt.mode);
+        const finish = new Date(Date.now() + m.durationMin * 60000);
+        setText('#phone-finish-time', th
+          ? finish.toLocaleTimeString('th-TH', { hour: '2-digit', minute: '2-digit', hour12: false }) + ' น.'
+          : finish.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit', hour12: false }));
+      }
+      renderPhone();
+    }
+
+    async function submitPhone() {
+      if (phoneBusy || !PHONE_RE.test(phoneDigits)) return;
+      const m = machines.find(item => item.id === phoneMachineId);
+      if (!m) return;
+      const th = currentLang === 'th';
+
+      phoneBusy = true;
+      renderPhone();
+
+      const ctrl = new AbortController();
+      const timeout = setTimeout(() => ctrl.abort(), 10000);
+      try {
+        const res = await fetch(`${API_BASE}/api/notify`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ machineId: m.id, phone: phoneDigits, lang: currentLang }),
+          signal: ctrl.signal
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok || !data.ok) {
+          const e = new Error(data.error || `HTTP ${res.status}`);
+          e.userMessage = data.message;
+          throw e;
+        }
+
+        const masked = `${phoneDigits.slice(0, 3)}-XXX-${phoneDigits.slice(6)}`;
+        const mt = getMachineText(m);
+        document.getElementById('success-detail').textContent = th
+          ? `${mt.name} (${mt.size}) ยอดชำระ ${m.price}.- เริ่มซักอัตโนมัติ (${m.durationMin} นาที)\nจะส่ง SMS ไปที่ ${masked}\nก่อนซักเสร็จ ${NOTIFY_LEAD_MIN} นาที และเมื่อซักเสร็จ`
+          : `${mt.name} (${mt.size}) Total ฿${m.price} — Washing started (${m.durationMin} min)\nWe will text ${masked}\n${NOTIFY_LEAD_MIN} min before and when it is done.`;
+
+        phoneDigits = '';
+        phoneMachineId = null;
+        phoneBusy = false;
+        renderPhone();
+        document.getElementById('success-overlay').classList.add('show');
+      } catch (err) {
+        phoneBusy = false;
+        renderPhone();
+        const offline = err.name === 'AbortError' || err instanceof TypeError;
+        setText('#phone-error', err.userMessage || (offline
+          ? (th ? 'เชื่อมต่อเซิร์ฟเวอร์ไม่ได้ กรุณาลองใหม่อีกครั้ง' : 'Cannot reach the server. Please try again.')
+          : (th ? 'บันทึกไม่สำเร็จ กรุณาลองใหม่อีกครั้ง' : 'Could not save. Please try again.')));
+        document.getElementById('phone-display').classList.add('invalid');
+      } finally {
+        clearTimeout(timeout);
+      }
     }
 
     function finishSuccess() {
@@ -2056,6 +2351,7 @@
 
     initBubbles();
     updateClock();
+    renderPhone();
     setInterval(updateClock, 15000);
     renderMachines();
     refreshDefaultWeather();
