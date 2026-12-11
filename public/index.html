@@ -8,6 +8,14 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&family=Prompt:wght@500;600;700&display=swap" rel="stylesheet">
   <style>
+
+    .pay-tab {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      line-height: 1.25;
+    }
+
     :root {
       --orange-main: #FF6B00;
       --orange-bright: #FF8A2B;
@@ -541,13 +549,6 @@
       transition: clip-path 0.8s cubic-bezier(0.22, 1, 0.36, 1);
     }
 
-    .drying-bar-fill {
-      height: 100%;
-      width: 0%;
-      border-radius: 99px;
-      transition: width 0.8s cubic-bezier(0.22, 1, 0.36, 1), background 0.4s;
-    }
-
     .weather-foot {
       margin-top: 8px;
       display: flex;
@@ -816,6 +817,64 @@
       background: #FFF;
     }
 
+    /* แถบโลโก้ช่องทางที่รองรับใต้ปุ่มสแกน QR */
+    .qr-supported-wrap {
+      margin-top: 16px;
+      padding-top: 14px;
+      border-top: 1px dashed #EAD8C8;
+      text-align: center;
+    }
+
+    .qr-supported-title {
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: #1F2937;
+      margin-bottom: 10px;
+    }
+
+    .qr-brand-row {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      align-items: start;
+    }
+
+    .qr-brand-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .qr-brand-icon {
+      width: 42px;
+      height: 42px;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1);
+      overflow: hidden;
+    }
+
+    .qr-brand-icon.alipay { background: #1677FF; }
+    .qr-brand-icon.wechat { background: #07C160; }
+    .qr-brand-icon.unionpay {
+      background: #FFFFFF;
+      border: 1px solid #E5E7EB;
+    }
+    .qr-brand-icon.truemoney {
+      background: #FFFFFF;
+      border: 1px solid #E5E7EB;
+    }
+
+    .qr-brand-name {
+      font-size: 0.66rem;
+      font-weight: 600;
+      color: #4B5563;
+      line-height: 1.2;
+    }
+
     .qr-header-badge {
       background: #0E3B6E;
       color: #FFF;
@@ -829,9 +888,57 @@
 
     .coin-grid {
       display: grid;
-      grid-template-columns: repeat(3, 1fr);
+      grid-template-columns: repeat(2, 1fr);
       gap: 10px;
-      margin: 14px 0;
+      margin: 14px 0 10px;
+    }
+
+    .coin-reset-btn {
+      width: 100%;
+      padding: 8px 12px;
+      border: 1.5px solid #E5D5C5;
+      border-radius: 12px;
+      background: #FFF9F4;
+      color: var(--text-muted);
+      font-family: inherit;
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+      margin-bottom: 6px;
+      transition: background 0.15s, color 0.15s;
+    }
+
+    .coin-reset-btn:hover {
+      background: var(--red-bg);
+      color: var(--red);
+      border-color: #FECACA;
+    }
+
+    .coin-reset-btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .coin-rules {
+      margin-top: 14px;
+      padding: 10px 12px;
+      background: #FFF9F4;
+      border: 1px dashed var(--orange-border);
+      border-radius: 12px;
+      text-align: left;
+      font-size: 0.74rem;
+      line-height: 1.55;
+      color: var(--text-muted);
+    }
+
+    .coin-rules .accept {
+      color: var(--green);
+      font-weight: 700;
+    }
+
+    .coin-rules .reject {
+      color: var(--red);
+      font-weight: 700;
     }
 
     .coin-btn {
@@ -1353,7 +1460,7 @@
 
         <!-- เลือกวิธีชำระเงิน -->
         <div class="pay-tabs">
-          <button class="pay-tab active" onclick="switchPayTab('qr', this)" type="button">PromptPay</button>
+          <button class="pay-tab active" onclick="switchPayTab('qr', this)" type="button">Thai QR<br>Cross-Border</button>
           <button class="pay-tab" onclick="switchPayTab('coin', this)" type="button">หยอดเหรียญ</button>
         </div>
 
@@ -1362,30 +1469,115 @@
           <div style="font-weight: 700; font-size: 0.95rem;">สแกน QR Code เพื่อชำระเงิน</div>
           <div style="font-size: 0.76rem; color: var(--text-muted);">กรุณาชำระภายใน <span id="qr-timer" style="color:var(--orange-main); font-weight:700;">03:00</span> นาที</div>
           <div class="qr-frame">
-            <div class="qr-header-badge">THAI QR PAYMENT</div>
+            <div class="qr-header-badge">THAI QR<br><span style="white-space: nowrap;">CROSS-BORDER</span></div>
             <svg id="qr-svg" width="150" height="150" viewBox="0 0 150 150"></svg>
           </div>
           <button class="primary-pay-btn" onclick="completePayment()" type="button">
-            จำลองสแกนชำระสำเร็จ
+            ตรวจสอบการชำระเงิน
           </button>
+          <div class="qr-supported-wrap">
+            <div class="qr-supported-title" id="qr-supported-title">รองรับการชำระเงินผ่าน QR Code</div>
+            <div class="qr-brand-row">
+              <!-- Alipay -->
+              <div class="qr-brand-item">
+                <div class="qr-brand-icon alipay">
+                  <svg viewBox="0 0 48 48" width="28" height="28" aria-hidden="true">
+                    <path fill="none" stroke="#FFFFFF" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"
+                      d="M24 9v11.5M13.5 15h21M15.5 21h17Q27 31 13.5 36.5M18.5 24.5Q24.5 31.5 36.5 36.5" />
+                  </svg>
+                </div>
+                <span class="qr-brand-name">Alipay</span>
+              </div>
+
+              <!-- WeChat Pay -->
+              <div class="qr-brand-item">
+                <div class="qr-brand-icon wechat">
+                  <svg viewBox="0 0 48 48" width="30" height="30" aria-hidden="true">
+                    <ellipse cx="19.5" cy="21" rx="11.5" ry="9.5" fill="#FFFFFF" />
+                    <polygon points="12,28 10,33 17,29.5" fill="#FFFFFF" />
+                    <circle cx="15.5" cy="19.5" r="1.4" fill="#07C160" />
+                    <circle cx="23" cy="19.5" r="1.4" fill="#07C160" />
+                    <ellipse cx="29.5" cy="27.5" rx="9.5" ry="7.8" fill="#FFFFFF" stroke="#07C160" stroke-width="1.6" />
+                    <polygon points="34,33.5 36.5,37.5 30,34.5" fill="#FFFFFF" />
+                    <circle cx="26.5" cy="26.5" r="1.2" fill="#07C160" />
+                    <circle cx="32.5" cy="26.5" r="1.2" fill="#07C160" />
+                  </svg>
+                </div>
+                <span class="qr-brand-name">WeChat Pay</span>
+              </div>
+
+              <!-- UnionPay -->
+              <div class="qr-brand-item">
+                <div class="qr-brand-icon unionpay">
+                  <svg viewBox="0 0 48 48" width="34" height="34" aria-hidden="true">
+                    <defs>
+                      <clipPath id="up-clip">
+                        <rect x="6" y="11" width="36" height="26" rx="4" />
+                      </clipPath>
+                    </defs>
+                    <g clip-path="url(#up-clip)">
+                      <polygon points="11,11 22,11 17,37 6,37" fill="#FF0033" />
+                      <polygon points="21,11 32,11 27,37 16,37" fill="#003366" />
+                      <polygon points="31,11 42,11 37,37 26,37" fill="#006666" />
+                    </g>
+                    <text x="24" y="26.5" text-anchor="middle" fill="#FFFFFF"
+                      font-family="sans-serif" font-weight="800" font-size="7.2">UnionPay</text>
+                  </svg>
+                </div>
+                <span class="qr-brand-name">UnionPay</span>
+              </div>
+
+              <!-- TrueMoney Wallet -->
+              <div class="qr-brand-item">
+                <div class="qr-brand-icon truemoney">
+                  <svg viewBox="0 0 100 100" width="38" height="38" aria-hidden="true">
+                    <!-- เงาพับสีแดงเข้ม -->
+                    <path d="M 39.2 27 L 50 58 L 29.5 58 Z" fill="#9E0B0F" />
+                    <!-- แถบแดงด้านซ้าย -->
+                    <path d="M 14 20 Q 13.3 17 16.5 17 L 33.5 17 Q 36 17 36.8 19.5 L 39.2 27 L 29.5 58 Q 27 58 26 55 Z" fill="#ED1C24" />
+                    <!-- แถบเหลืองตรงกลาง -->
+                    <path d="M 39.2 27 L 55.5 27 Q 58 27 58.8 29.5 L 62 40 L 56 64 L 52.5 64 Q 50.5 64 49.6 61 Z" fill="#FFC600" />
+                    <!-- แถบส้มด้านขวา -->
+                    <path d="M 62.5 23.5 Q 63.3 21 66 21 L 83.5 21 Q 86 21 85.2 23.8 L 73.5 61 Q 72.5 64 69.5 64 L 53.5 64 Q 50.2 64 51.1 61 Z" fill="#F58220" />
+                    <!-- ข้อความ truemoney -->
+                    <text x="50" y="83" text-anchor="middle" font-family="'Segoe UI', Arial, sans-serif" font-size="14.5" letter-spacing="-0.4">
+                      <tspan fill="#ED1C24" font-weight="800">true</tspan><tspan fill="#F58220" font-weight="500">money</tspan>
+                    </text>
+                  </svg>
+                </div>
+                <span class="qr-brand-name">TrueMoney<br>Wallet</span>
+              </div>
+            </div>
+          </div>
         </div>
 
         <!-- Panel 2: หยอดเหรียญ / ธนบัตร -->
         <div class="pay-panel" id="panel-coin" style="display:none;">
-          <div style="font-weight: 700; font-size: 0.95rem;">หยอดเหรียญ 10฿</div>
+          <div id="coin-panel-title" style="font-weight: 700; font-size: 0.95rem;">หยอดเหรียญ 10฿ / สอดแบงค์ 20฿</div>
           <div style="margin: 12px 0; padding: 12px; background: var(--orange-soft); border-radius: 14px;">
-            <div style="font-size: 0.78rem; color: var(--text-muted);">ยอดเงินที่ใส่แล้ว</div>
+            <div id="coin-inserted-label" style="font-size: 0.78rem; color: var(--text-muted);">ยอดเงินที่ใส่แล้ว</div>
             <div style="font-size: 1.7rem; font-weight: 700; color: var(--orange-main);" id="coin-inserted">0.-</div>
             <div style="font-size: 0.76rem; color: var(--text-dark);" id="coin-remaining">ขาดอีก 0.-</div>
           </div>
+
           <div class="coin-grid">
             <button class="coin-btn" onclick="insertMoney(10)" type="button">+10฿</button>
             <button class="coin-btn" onclick="insertMoney(20)" type="button">+20฿</button>
-            <button class="coin-btn" onclick="insertMoney(50)" type="button">+50฿</button>
           </div>
+
+          <button class="coin-reset-btn" id="coin-reset-btn" onclick="resetCoinUI()" disabled type="button">
+            ล้างยอดเงิน
+          </button>
+
           <button class="primary-pay-btn" id="coin-confirm-btn" onclick="completePayment()" disabled type="button">
             รอใส่เงินให้ครบจำนวน
           </button>
+
+          <div class="coin-rules" id="coin-rules">
+            <div><span class="accept">✓ รับเฉพาะ:</span> เหรียญ 10฿ และธนบัตร 20฿ เท่านั้น</div>
+            <div><span class="reject">✕ ไม่รับ:</span> เหรียญ 1฿, 2฿, 5฿ และธนบัตร 50฿, 100฿, 500฿, 1,000฿</div>
+            <div>* ตู้ไม่มีระบบทอนเงิน กรุณาเตรียมเงินให้พอดี</div>
+          </div>
         </div>
       </div>
     </section>
@@ -1664,8 +1856,12 @@
       setText('.pay-sum-price > div:first-child', th ? 'ยอดชำระ' : 'Total');
 
       const payTabs = document.querySelectorAll('.pay-tabs .pay-tab');
-      if (payTabs[0]) payTabs[0].textContent = 'PromptPay';
-      if (payTabs[1]) payTabs[1].textContent = th ? 'หยอดเหรียญ' : 'Coin / Cash';
+if (payTabs[0]) {
+  payTabs[0].innerHTML = th
+    ? 'PromptPay<br>สแกนข้ามประเทศ'
+    : 'Thai QR<br>Cross-Border';
+}
+if (payTabs[1]) payTabs[1].textContent = th ? 'หยอดเหรียญ' : 'Coin / Cash';
 
       setText('#panel-qr > div:nth-child(1)', th ? 'สแกน QR Code เพื่อชำระเงิน' : 'Scan QR Code to Pay');
       const timerEl = document.getElementById('qr-timer');
@@ -1676,10 +1872,21 @@
           ? `กรุณาชำระภายใน <span id="qr-timer" style="color:var(--orange-main); font-weight:700;">${timerVal}</span> นาที`
           : `Please pay within <span id="qr-timer" style="color:var(--orange-main); font-weight:700;">${timerVal}</span> min`;
       }
-      setText('#panel-qr .primary-pay-btn', th ? 'จำลองสแกนชำระสำเร็จ' : 'Simulate Scan Paid');
+      setText('#panel-qr .primary-pay-btn', th ? 'ตรวจสอบการชำระเงิน' : 'Verify Payment');
+      setText('#qr-supported-title', th ? 'รองรับการชำระเงินผ่าน QR Code' : 'Supported QR Payments');
 
-      setText('#panel-coin > div:nth-child(1)', th ? 'หยอดเหรียญ 10฿' : 'Insert 10฿ Coins / Banknotes');
-      setText('#panel-coin > div:nth-child(2) > div:first-child', th ? 'ยอดเงินที่ใส่แล้ว' : 'Inserted Amount');
+      setText('#coin-panel-title', th ? 'หยอดเหรียญ 10฿ / สอดแบงค์ 20฿' : 'Insert 10฿ Coins / 20฿ Banknotes');
+      setText('#coin-inserted-label', th ? 'ยอดเงินที่ใส่แล้ว' : 'Inserted Amount');
+      const coinRules = document.getElementById('coin-rules');
+      if (coinRules) {
+        coinRules.innerHTML = th
+          ? `<div><span class="accept">✓ รับเฉพาะ:</span> เหรียญ 10฿ และธนบัตร 20฿ เท่านั้น</div>
+             <div><span class="reject">✕ ไม่รับ:</span> เหรียญ 1฿, 2฿, 5฿ และธนบัตร 50฿, 100฿, 500฿, 1,000฿</div>
+             <div>* ตู้ไม่มีระบบทอนเงิน กรุณาเตรียมเงินให้พอดี</div>`
+          : `<div><span class="accept">✓ Accepted:</span> 10฿ Coins and 20฿ Banknotes only</div>
+             <div><span class="reject">✕ Not Accepted:</span> 1฿, 2฿, 5฿ Coins &amp; 50฿–1,000฿ Banknotes</div>
+             <div>* No change given. Please insert the exact amount.</div>`;
+      }
 
       // Modal สำเร็จ
       setText('#success-overlay h3', th ? 'ชำระเงินสำเร็จ!' : 'Payment Successful!');
@@ -1747,7 +1954,11 @@
       setText('.pay-sum-price > div:first-child', th ? 'ยอดชำระ' : 'Total');
 
       const payTabs = document.querySelectorAll('.pay-tabs .pay-tab');
-      if (payTabs[0]) payTabs[0].textContent = 'PromptPay';
+      if (payTabs[0]) {
+  payTabs[0].innerHTML = th
+    ? 'PromptPay<br>สแกนข้ามประเทศ'
+    : 'Thai QR<br>Cross-Border';
+}
       if (payTabs[1]) payTabs[1].textContent = th ? 'หยอดเหรียญ' : 'Coin / Cash';
 
       setText('#panel-qr > div:nth-child(1)', th ? 'สแกน QR Code เพื่อชำระเงิน' : 'Scan QR Code to Pay');
@@ -1759,10 +1970,21 @@
           ? `กรุณาชำระภายใน <span id="qr-timer" style="color:var(--orange-main); font-weight:700;">${timerVal}</span> นาที`
           : `Please pay within <span id="qr-timer" style="color:var(--orange-main); font-weight:700;">${timerVal}</span> min`;
       }
-      setText('#panel-qr .primary-pay-btn', th ? 'จำลองสแกนชำระสำเร็จ' : 'Simulate Scan Paid');
+      setText('#panel-qr .primary-pay-btn', th ? 'ตรวจสอบการชำระเงิน' : 'Verify Payment');
+      setText('#qr-supported-title', th ? 'รองรับการชำระเงินผ่าน QR Code' : 'Supported QR Payments');
 
-      setText('#panel-coin > div:nth-child(1)', th ? 'หยอดเหรียญ 10฿' : 'Insert 10฿ Coins / Banknotes');
-      setText('#panel-coin > div:nth-child(2) > div:first-child', th ? 'ยอดเงินที่ใส่แล้ว' : 'Inserted Amount');
+      setText('#coin-panel-title', th ? 'หยอดเหรียญ 10฿ / สอดแบงค์ 20฿' : 'Insert 10฿ Coins / 20฿ Banknotes');
+      setText('#coin-inserted-label', th ? 'ยอดเงินที่ใส่แล้ว' : 'Inserted Amount');
+      const coinRules = document.getElementById('coin-rules');
+      if (coinRules) {
+        coinRules.innerHTML = th
+          ? `<div><span class="accept">✓ รับเฉพาะ:</span> เหรียญ 10฿ และธนบัตร 20฿ เท่านั้น</div>
+             <div><span class="reject">✕ ไม่รับ:</span> เหรียญ 1฿, 2฿, 5฿ และธนบัตร 50฿, 100฿, 500฿, 1,000฿</div>
+             <div>* ตู้ไม่มีระบบทอนเงิน กรุณาเตรียมเงินให้พอดี</div>`
+          : `<div><span class="accept">✓ Accepted:</span> 10฿ Coins and 20฿ Banknotes only</div>
+             <div><span class="reject">✕ Not Accepted:</span> 1฿, 2฿, 5฿ Coins &amp; 50฿–1,000฿ Banknotes</div>
+             <div>* No change given. Please insert the exact amount.</div>`;
+      }
 
       // Modal สำเร็จ
       setText('#success-overlay h3', th ? 'ชำระเงินสำเร็จ!' : 'Payment Successful!');
@@ -1900,7 +2122,7 @@
         return {
           score,
           cls: 'fair',
-          label: th ? 'มีโอกาสผ้าแห้งช้า<br>ระวังฝนช่วงถัดไป ⛅' : 'Fair Drying (Slow)<br>Watch for Rain ⛅',
+          label: th ? 'ผ้ามีโอกาสแห้งช้า<br>ระวังฝนช่วงถัดไป ⛅' : 'Fair Drying (Slow)<br>Watch for Rain ⛅',
           barColor: '#D97706'
         };
       }
@@ -1957,7 +2179,7 @@
       scoreEl.style.color = drying.barColor;
 
       document.getElementById('weather-updated').textContent = th
-        ? `อ้างอิงจริง: Open-Meteo (${w.timeStr} น.)`
+        ? `อ้างอิงจาก: Open-Meteo (${w.timeStr} น.)`
         : `Source: Open-Meteo (${w.timeStr})`;
     }
 
@@ -2069,7 +2291,7 @@
             <div class="machine-price-btn" id="mc-btn-${m.id}">
               ${isFree ? (th ? `ซักเลย • ${m.price}.-` : `Wash • ฿${m.price}`) : (th ? `เหลือ ${formatSec(m.remainingSec)}` : `Left ${formatSec(m.remainingSec)}`)}
             </div>
-            ${isFree ? '' : `<button class="skip-btn" onclick="skipMachineCountdown(event, ${m.id})" type="button">${th ? 'ข้ามเวลา (ซักเสร็จ)' : 'Skip (Done)'}</button>`}
+            ${true || isFree ? '' : `<button class="skip-btn" onclick="skipMachineCountdown(event, ${m.id})" type="button">${th ? 'ข้ามเวลา (ซักเสร็จ)' : 'Skip (Done)'}</button>`}
           </div>
         `;
       }).join('');
@@ -2200,6 +2422,19 @@
     }
 
     function insertMoney(amount) {
+      const th = currentLang === 'th';
+      const total = getGrandTotal();
+
+      if (insertedMoney >= total) {
+        showToast(th ? 'ใส่เงินครบจำนวนแล้ว (ตู้ไม่มีระบบทอนเงิน)' : 'Exact amount reached (No change given)');
+        return;
+      }
+
+      if (insertedMoney + amount > total) {
+        showToast(th ? 'ใส่เกินไม่ได้ ตู้ไม่มีระบบทอนเงิน กรุณาใส่ให้พอดี' : 'Cannot exceed total (No change given)');
+        return;
+      }
+
       insertedMoney += amount;
       updateCoinStatus();
     }
@@ -2208,15 +2443,19 @@
       const th = currentLang === 'th';
       const total = getGrandTotal();
       const diff = Math.max(0, total - insertedMoney);
+
       document.getElementById('coin-inserted').textContent = `${insertedMoney}.-`;
       const remEl = document.getElementById('coin-remaining');
       const btn = document.getElementById('coin-confirm-btn');
+      const resetBtn = document.getElementById('coin-reset-btn');
+
+      if (resetBtn) {
+        resetBtn.disabled = insertedMoney === 0;
+        resetBtn.textContent = th ? 'ล้างยอดเงิน' : 'Clear Amount';
+      }
 
       if (diff === 0 && total > 0) {
-        const change = insertedMoney - total;
-        remEl.textContent = change > 0
-          ? (th ? `ครบแล้ว (เงินทอน ${change}.-)` : `Paid (Change ฿${change})`)
-          : (th ? 'ครบจำนวนแล้ว กดเริ่มซักได้เลย!' : 'Exact amount! Ready to wash');
+        remEl.textContent = th ? 'ครบจำนวนแล้ว กดเริ่มซักได้เลย!' : 'Exact amount! Ready to wash';
         btn.disabled = false;
         btn.textContent = th ? 'ยืนยันและเริ่มซักผ้า' : 'Confirm & Start Wash';
       } else {
