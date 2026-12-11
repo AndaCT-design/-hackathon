@@ -1,0 +1,11 @@
+{
+  "name": "easywash-notify",
+  "version": "1.0.0",
+  "private": true,
+  "description": "EASY WASH kiosk + SMS notification server",
+  "scripts": {
+    "start": "node --env-file=.env server.js",
+    "test:mock": "SMS_PROVIDER=mock node server.js"
+  },
+  "engines": { "node": ">=20.6" }
+}
