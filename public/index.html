@@ -346,16 +346,35 @@
 
     /* ปุ่มสลับภาษา TH / EN มุมขวาบน */
     .lang-toggle {
-      display: inline-flex;
+      position: relative;
+      display: inline-grid;
+      grid-template-columns: 1fr 1fr;
       align-items: center;
-      gap: 4px;
       background: rgba(255, 255, 255, 0.22);
       border: 1.5px solid rgba(255, 255, 255, 0.45);
       border-radius: 999px;
-      padding: 4px 6px;
+      padding: 3px;
       cursor: pointer;
       font-family: inherit;
       transition: transform 0.15s, background 0.2s;
+    }
+
+    .lang-toggle::before {
+      content: '';
+      position: absolute;
+      top: 3px;
+      bottom: 3px;
+      left: 3px;
+      width: calc(50% - 3px);
+      background: var(--white);
+      border-radius: 999px;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.18);
+      transition: transform 0.28s cubic-bezier(0.34, 1.56, 0.64, 1);
+      z-index: 0;
+    }
+
+    .lang-toggle.is-en::before {
+      transform: translateX(100%);
     }
 
     .lang-toggle:active {
@@ -363,24 +382,24 @@
     }
 
     .lang-opt {
+      position: relative;
+      z-index: 1;
+      text-align: center;
       font-size: 0.78rem;
       font-weight: 700;
       color: var(--white);
-      padding: 3px 9px;
+      padding: 3px 10px;
       border-radius: 999px;
       line-height: 1.2;
-      transition: all 0.2s ease;
+      transition: color 0.25s ease;
     }
 
     .lang-opt.active {
-      background: var(--white);
       color: var(--orange-main);
-      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.15);
     }
 
     .lang-sep {
-      font-size: 0.72rem;
-      color: rgba(255, 255, 255, 0.65);
+      display: none;
     }
 
     .icon-btn:active { transform: scale(0.93); }
@@ -510,6 +529,16 @@
       background: #F1E6DC;
       border-radius: 99px;
       overflow: hidden;
+      position: relative;
+    }
+
+    .drying-bar-fill {
+      height: 100%;
+      width: 100%;
+      border-radius: 99px;
+      background: linear-gradient(90deg, #EF4444 0%, #F59E0B 35%, #FACC15 55%, #22C55E 85%, #16A34A 100%);
+      clip-path: inset(0 calc(100% - var(--score, 0%)) 0 0 round 99px);
+      transition: clip-path 0.8s cubic-bezier(0.22, 1, 0.36, 1);
     }
 
     .drying-bar-fill {
@@ -1259,7 +1288,7 @@
           </div>
 
           <div class="drying-meter-wrap">
-            <span style="font-weight: 700; color: var(--text-dark);">ดัชนีตากผ้า:</span>
+            <span style="font-weight: 700; color: var(--text-dark);">ความเหมาะสมในการตากผ้า:</span>
             <div class="drying-bar-bg">
               <div class="drying-bar-fill" id="drying-bar"></div>
             </div>
@@ -1566,6 +1595,7 @@
     }
 
     function applyLanguage() {
+      document.getElementById('lang-btn')?.classList.toggle('is-en', currentLang === 'en');
       document.documentElement.lang = currentLang;
       document.querySelectorAll('#lang-btn .lang-opt').forEach(el => {
         el.classList.toggle('active', el.dataset.lang === currentLang);
@@ -1870,7 +1900,7 @@
         return {
           score,
           cls: 'fair',
-          label: th ? 'พอตากได้ (แห้งช้า)<br>ระวังฝนช่วงถัดไป ⛅' : 'Fair Drying (Slow)<br>Watch for Rain ⛅',
+          label: th ? 'มีโอกาสผ้าแห้งช้า<br>ระวังฝนช่วงถัดไป ⛅' : 'Fair Drying (Slow)<br>Watch for Rain ⛅',
           barColor: '#D97706'
         };
       }
@@ -1921,9 +1951,10 @@
       badge.innerHTML = drying.label;
 
       const bar = document.getElementById('drying-bar');
-      bar.style.width = `${drying.score}%`;
-      bar.style.background = drying.barColor;
-      document.getElementById('drying-score').textContent = `${drying.score}%`;
+      bar.style.setProperty('--score', `${drying.score}%`);
+      const scoreEl = document.getElementById('drying-score');
+      scoreEl.textContent = `${drying.score}%`;
+      scoreEl.style.color = drying.barColor;
 
       document.getElementById('weather-updated').textContent = th
         ? `อ้างอิงจริง: Open-Meteo (${w.timeStr} น.)`
